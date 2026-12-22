@@ -2,27 +2,22 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo } from "react";
 import * as THREE from "three";
-import { worlds } from "@/lib/worlds";
+import type { Look } from "@/lib/worlds";
 import { frameOf } from "./choreography";
-
-const srgb = (hex: string) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
+import { paintOf } from "./paint";
 
 const fragment = /* glsl */ `
   precision highp float;
   uniform vec2 uRes; uniform float uTime, uWipe, uPortrait, uEnter;
   uniform vec2 uFocus;
-  uniform vec3 uCenter[3], uEdge[3], uBeam[3];
-  uniform float uPower[3]; uniform int uFrom, uTo;
+  uniform vec3 uCenter[2], uEdge[2], uBeam[2];
+  uniform float uPower[2], uShade[2];
 
   float hash(float n){ return fract(sin(n)*43758.5453); }
   float hash2(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
   float noise(float x){ float i=floor(x), f=fract(x); return mix(hash(i),hash(i+1.),f*f*(3.-2.*f)); }
 
-  vec3 field(int i, vec2 q){
-    vec3 cen=uCenter[0], edg=uEdge[0], bea=uBeam[0]; float pw=uPower[0];
-    if(i==1){cen=uCenter[1];edg=uEdge[1];bea=uBeam[1];pw=uPower[1];}
-    if(i==2){cen=uCenter[2];edg=uEdge[2];bea=uBeam[2];pw=uPower[2];}
-
+  vec3 field(vec3 cen, vec3 edg, vec3 bea, float pw, float sd, vec2 q){
     float d = length((q-uFocus)*vec2(.78,1.));
     vec3 col = mix(cen, edg, smoothstep(.05, 1.02, d));
 
@@ -38,23 +33,22 @@ const fragment = /* glsl */ `
     col = mix(col, edg*.86, fl*.5);
     vec2 sh = (q-vec2(uFocus.x,mix(-.475,-.085,uPortrait)))*vec2(mix(3.1,4.,uPortrait),mix(17.,24.,uPortrait));
     float shade = exp(-dot(sh,sh));
-    col *= 1. - shade*(i==2?0.:.42)*uEnter;
+    col *= 1. - shade*sd*uEnter;
     return col;
   }
 
   void main(){
     vec2 uv = gl_FragCoord.xy/uRes; float asp=uRes.x/uRes.y;
     vec2 q = (uv-.5)*vec2(asp,1.);
-    vec3 col;
-    if(uWipe<=0.) col = field(uFrom,q);
-    else {
+    vec3 col = field(uCenter[0],uEdge[0],uBeam[0],uPower[0],uShade[0],q);
+    if(uWipe>0.) {
       vec2 v = q-uFocus; float ang = atan(v.y,v.x);
-      float wob = noise(ang*3.+uTime*.4)*.05+noise(ang*9.-uTime*.3)*.018;
+      float wob = sin(ang*3.+uTime*.4)*.021+sin(ang*5.-uTime*.3+1.7)*.015+sin(ang*9.+uTime*.2)*.007;
       float R = uWipe*(asp*.75+1.1); float d = length(v)+wob*(1.+uWipe);
       float m = smoothstep(R,R-.012,d);
-      col = mix(field(uFrom,q), field(uTo,q), m);
+      col = mix(col, field(uCenter[1],uEdge[1],uBeam[1],uPower[1],uShade[1],q), m);
       // frente de luz na borda da troca
-      col += mix(uBeam[0],vec3(1.),.4)*exp(-abs(d-R)*26.)*.38*smoothstep(0.,.08,uWipe)*(1.-uWipe);
+      col += vec3(.97,1.,.89)*exp(-abs(d-R)*26.)*.38*smoothstep(0.,.08,uWipe)*(1.-uWipe);
     }
     col += (hash2(gl_FragCoord.xy+fract(uTime))-.5)/110.;
     gl_FragColor = vec4(col,1.);
@@ -73,12 +67,11 @@ export function Backdrop() {
       uEnter: { value: 0 },
       uPortrait: { value: 0 },
       uFocus: { value: new THREE.Vector2() },
-      uFrom: { value: 0 },
-      uTo: { value: 0 },
-      uCenter: { value: worlds.map((w) => srgb(w.field.center)) },
-      uEdge: { value: worlds.map((w) => srgb(w.field.edge)) },
-      uBeam: { value: worlds.map((w) => srgb(w.field.beam)) },
-      uPower: { value: worlds.map((w) => w.field.beamPower) },
+      uCenter: { value: [new THREE.Color(), new THREE.Color()] },
+      uEdge: { value: [new THREE.Color(), new THREE.Color()] },
+      uBeam: { value: [new THREE.Color(), new THREE.Color()] },
+      uPower: { value: [0, 0] },
+      uShade: { value: [0, 0] },
     };
     return new THREE.ShaderMaterial({
       uniforms,
@@ -94,8 +87,16 @@ export function Backdrop() {
     const f = frameOf(state.size.width / state.size.height);
     gl.getDrawingBufferSize(uniforms.uRes.value);
     uniforms.uTime.value = state.clock.elapsedTime;
-    uniforms.uFrom.value = f.from;
-    uniforms.uTo.value = f.to;
+    const put = (i: number, look: Look) => {
+      const p = paintOf(look);
+      uniforms.uCenter.value[i].copy(p.center);
+      uniforms.uEdge.value[i].copy(p.edge);
+      uniforms.uBeam.value[i].copy(p.beam);
+      uniforms.uPower.value[i] = look.field.beamPower;
+      uniforms.uShade.value[i] = look.field.shade;
+    };
+    put(0, f.lookA);
+    put(1, f.lookB);
     uniforms.uWipe.value = f.wipe;
     uniforms.uEnter.value = f.enter;
     uniforms.uPortrait.value = f.portrait ? 1 : 0;

@@ -2,9 +2,11 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
-import { worlds } from "@/lib/worlds";
-import { ease, frameOf, mix, shots } from "./choreography";
+import { stage } from "@/lib/stage";
+import { frameOf, INSIDE, mix, type Shot } from "./choreography";
+import { paintOf } from "./paint";
 import { pebble } from "./pebble";
+import type { Aim } from "./Phone";
 import { keyPrint } from "./textures";
 
 const DIGITS = ["5", "3", "6", "1", "2", "4", "7", "8", "9"];
@@ -43,14 +45,27 @@ const wide: Slot[][] = [
     [0.1, 0.86, -0.4, 0.24, 0.9, 0.3, 0.9],
     [-1.12, 0.16, -0.7, 0.3, 0.3, 0.9, -0.3],
     [1.1, 0.7, -0.9, 0.4, 0.7, -0.4, 0.6],
-    [-0.9, 0.78, -1.2, 0.4, -0.3, 0.2, 0.3],
+    [-0.9, 1.12, -1.2, 0.4, -0.3, 0.2, 0.3],
     [0.75, -0.78, -0.5, 0.36, 0.8, 0.4, -0.7],
+  ],
+  // por dentro e estúdio: tudo em cima e à direita, onde não há texto nem controle
+  [
+    [1.6, -0.5, 0.75, 1.35, -0.28, -0.42, 0.3],
+    [-1.12, 1.15, 0.2, 1.1, 0.35, 0.5, -0.34],
+    [1.55, 1.05, -0.6, 1.05, 0.2, -0.65, 0.5],
+    [2.2, 0.35, -0.4, 0.8, 0.4, -0.3, -0.6],
+    [-1.3, -0.05, -1.4, 0.65, 0.6, 0.1, -0.25],
+    [1.2, 0.3, -1.8, 0.7, 0.9, 0.2, 0.9],
+    [2.5, 1.3, -1.8, 0.9, -0.3, -0.8, 0.8],
+    [2.95, -0.2, -1.6, 0.85, 0.5, -0.4, -0.5],
+    [-1.02, 0.58, -1.2, 0.6, 0.1, 0.8, 0.15],
   ],
 ];
 const tallScale = [
   [0.98, 1.02],
   [0.98, 1.02],
   [1.05, 1.25],
+  [0.84, 0.98],
 ];
 
 /** que slot cada tecla ocupa em cada mundo; as teclas trocam de lugar na transição */
@@ -58,55 +73,61 @@ const order = [
   [0, 1, 2, 3, 4, 5, 6, 7, 8],
   [1, 0, 4, 2, 6, 3, 8, 5, 7],
   [3, 2, 0, 5, 1, 4, 7, 6, 8],
+  [0, 1, 2, 3, 4, 5, 6, 7, 8],
 ];
 
-export function Keys({ aim }: { aim: React.RefObject<THREE.Vector3> }) {
+export function Keys({ aim }: { aim: React.RefObject<Aim> }) {
   const refs = useRef<(THREE.Group | null)[]>([]);
   const geo = useMemo(() => pebble({ w: 0.62, h: 0.42, r: 0.17, d: 0.19, bevel: 0.06, dome: 0.022, corner: 14 }), []);
   const cap = useMemo(() => new THREE.MeshPhysicalMaterial({ roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.22 }), []);
   const prints = useMemo(() => DIGITS.map((d) => new THREE.MeshBasicMaterial({ map: keyPrint(d), transparent: true, toneMapped: false })), []);
-  const tint = useMemo(() => worlds.map((w) => ({ cap: new THREE.Color(w.keys.cap), print: new THREE.Color(w.keys.print) })), []);
 
   useFrame((state) => {
     const f = frameOf(state.size.width / state.size.height);
-    const e = ease(f.t);
-    const k = Math.sin(Math.PI * f.t);
+    const { e, k } = f;
     const time = state.clock.elapsedTime;
     const inn = 1 - Math.pow(1 - Math.min(1, Math.max(0, f.enter * 1.5 - 0.5)), 3);
-    const set = f.portrait ? shots.tall : shots.wide;
+    // no estúdio não há troca de pose, mas a troca de cor também sacode as teclas
+    const stir = f.free ? Math.sin(Math.PI * f.wipe) * 0.35 : k;
 
-    cap.color.lerpColors(tint[f.from].cap, tint[f.to].cap, e);
-    const print = tint[f.t < 0.5 ? f.from : f.to].print;
+    cap.color.lerpColors(paintOf(f.lookA).cap, paintOf(f.lookB).cap, f.free ? f.wipe : e);
+    const print = paintOf((f.free ? f.wipe : f.t) < 0.5 ? f.lookA : f.lookB).print;
+
+    // centro do arranjo: o aparelho ou, no close, a lente
+    const origin = (s: Shot, v: THREE.Vector3) => (s.keys.set === 2 ? [v.x, v.y, v.z] : s.pos);
+    const oa = origin(f.a, aim.current.a);
+    const ob = origin(f.b, aim.current.b);
 
     refs.current.forEach((g, i) => {
       if (!g) return;
-      const place = (w: number) => {
-        const s = wide[w][order[w][i]];
-        const [sx, sy] = f.portrait ? tallScale[w] : [1, 1];
-        const o = w === 2 ? [aim.current.x, aim.current.y, aim.current.z] : set[w].pos;
-        return [o[0] + s[0] * sx, o[1] + s[1] * sy, o[2] + s[2], s[3], s[4], s[5], s[6]];
+      const place = ({ keys }: Shot, o: number[]) => {
+        const s = wide[keys.set][order[keys.set][i]];
+        const [sx, sy] = f.portrait ? tallScale[keys.set] : [1, 1];
+        return [o[0] + s[0] * sx * keys.reach, o[1] + s[1] * sy * keys.reach, o[2] + s[2], s[3] * keys.size, s[4], s[5], s[6]];
       };
-      const a = place(f.from);
-      const b = place(f.to);
+      const a = place(f.a, oa);
+      const b = place(f.b, ob);
       const v = a.map((n, j) => mix(n, b[j], e));
       const dir = i % 2 ? 1 : -1;
-      const near = mix(f.from === 2 ? 1 : 0, f.to === 2 ? 1 : 0, e);
-      const open = k * (1.1 + (i % 3) * 0.35) * (1 - near * 0.45);
-      const cx = v[0] - mix(set[f.from].pos[0], set[f.to].pos[0], e);
-      const cy = v[1] - mix(set[f.from].pos[1], set[f.to].pos[1], e);
-      const swing = dir * k * 0.7;
+      const near = mix(f.a.keys.set === 2 ? 1 : 0, f.b.keys.set === 2 ? 1 : 0, e);
+      const open = stir * (1.1 + (i % 3) * 0.35) * (1 - near * 0.45);
+      const cx = v[0] - mix(f.a.pos[0], f.b.pos[0], e);
+      const cy = v[1] - mix(f.a.pos[1], f.b.pos[1], e);
+      const swing = dir * stir * 0.7;
       const float = mix(0.05, 0.012, near);
+      g.visible = v[3] > 0.002;
       g.position.set(
-        (v[0] + (cx * Math.cos(swing) - cy * Math.sin(swing) - cx) + cx * open * 0.6) * inn + (1 - inn) * set[0].pos[0],
-        (v[1] + (cx * Math.sin(swing) + cy * Math.cos(swing) - cy) + cy * open * 0.6 + Math.sin(time * 0.8 + i * 1.7) * float) * inn + (1 - inn) * set[0].pos[1],
+        (v[0] + (cx * Math.cos(swing) - cy * Math.sin(swing) - cx) + cx * open * 0.6) * inn + (1 - inn) * f.a.pos[0],
+        (v[1] + (cx * Math.sin(swing) + cy * Math.cos(swing) - cy) + cy * open * 0.6 + Math.sin(time * 0.8 + i * 1.7) * float) * inn + (1 - inn) * f.a.pos[1],
         v[2] + open * 0.5 * dir,
       );
       g.rotation.set(
-        v[4] + dir * e * Math.PI * 2 * (f.t < 1 ? 1 : 0) + Math.sin(time * 0.6 + i) * 0.06,
+        v[4] + dir * (f.free ? f.wipe : e) * Math.PI * 2 + Math.sin(time * 0.6 + i) * 0.06,
         v[5] + Math.cos(time * 0.5 + i * 2) * 0.07 + (1 - inn) * 5 * dir,
-        v[6] + k * dir * 0.8,
+        v[6] + stir * dir * 0.8,
       );
-      g.scale.setScalar(Math.max(0.0001, v[3] * inn));
+      // no close, só o aparelho interessa
+      g.scale.setScalar(Math.max(0.0001, v[3] * inn * (f.free ? 1 - stage.zoom : 1)));
       prints[i].color.copy(print);
     });
   });
@@ -164,6 +185,9 @@ const softWide: Soft[][] = [
   ],
 ];
 
+/** depois da abertura, só os arranjos que deixam livre o canto do texto */
+const softSet = (pose: number) => (pose < INSIDE ? pose : 1 + (pose % 2));
+
 /** Teclas em primeiro plano, já desfocadas: profundidade de campo sem pós-processamento. */
 export function ForegroundKeys() {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
@@ -173,16 +197,15 @@ export function ForegroundKeys() {
     () => softWide[0].map(() => new THREE.ShaderMaterial({ ...softKey, uniforms: { uColor: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uSoft: { value: 0.2 }, uAlpha: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false })),
     [],
   );
-  const tint = useMemo(
-    () => worlds.map((w) => ({ cap: new THREE.Color().setStyle(w.keys.cap, THREE.LinearSRGBColorSpace), print: new THREE.Color().setStyle(w.keys.print, THREE.LinearSRGBColorSpace) })),
-    [],
-  );
 
   useFrame((state) => {
     const aspect = state.size.width / state.size.height;
     const f = frameOf(aspect);
-    const e = ease(f.t);
-    const k = Math.sin(Math.PI * f.t);
+    const { e } = f;
+    const k = f.free ? Math.sin(Math.PI * f.wipe) * 0.6 : f.k;
+    const tint = f.free ? f.wipe : e;
+    const ca = paintOf(f.lookA);
+    const cb = paintOf(f.lookB);
     const time = state.clock.elapsedTime;
     const z = 2;
     const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * z;
@@ -190,8 +213,8 @@ export function ForegroundKeys() {
     rig.current.quaternion.copy(camera.quaternion);
     refs.current.forEach((m, i) => {
       if (!m) return;
-      const a = softWide[f.from][i];
-      const b = softWide[f.to][i];
+      const a = softWide[softSet(f.from)][i];
+      const b = softWide[softSet(f.to)][i];
       const v = a.map((n, j) => mix(n, b[j], e));
       const out = 1 + k * 0.9 + (1 - f.enter) * 0.9;
       const size = v[2] * (f.portrait ? 0.62 : 1) * hh * 2;
@@ -199,8 +222,8 @@ export function ForegroundKeys() {
       m.rotation.z = v[3] + k * 1.4 * (i % 2 ? 1 : -1) + Math.sin(time * 0.4 + i) * 0.05;
       m.scale.set(size * 0.8, size * 0.64, 1);
       const u = mats[i].uniforms;
-      u.uColor.value.lerpColors(tint[f.from].cap, tint[f.to].cap, e);
-      u.uShade.value.copy(tint[f.t < 0.5 ? f.from : f.to].print);
+      u.uColor.value.lerpColors(ca.capRaw, cb.capRaw, tint);
+      u.uShade.value.copy((tint < 0.5 ? ca : cb).printRaw);
       u.uSoft.value = v[4] + k * 0.12;
       u.uAlpha.value = Math.min(1, f.enter * 1.4) * 0.94;
     });

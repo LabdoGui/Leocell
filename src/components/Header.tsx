@@ -5,8 +5,8 @@ import { useExperience } from "./Experience";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 export function Header() {
-  const { heroTone } = useExperience();
-  const [{ tone, bar }, setTone] = useState<{ tone: string; bar?: string }>({ tone: "hero" });
+  const { stageTone } = useExperience();
+  const [{ tone, bar }, setTone] = useState<{ tone: string; bar?: string }>({ tone: "stage" });
 
   // a cor do cabeçalho segue a seção que passa por baixo dele
   useEffect(() => {
@@ -19,12 +19,14 @@ export function Header() {
   }, []);
 
   return (
-    <header className="header" data-on={tone === "hero" ? heroTone : tone} style={{ backgroundColor: bar ?? "transparent" }}>
+    <header className="header" data-on={tone === "stage" ? stageTone : tone} style={{ backgroundColor: bar ?? "transparent" }}>
       <a href="#inicio" aria-label="LeoCell Telecom, início" className="header-logo">
         <Logo />
       </a>
       <nav aria-label="Principal">
         <a href="#teclado">Serviços</a>
+        <a href="#por-dentro">Por dentro</a>
+        <a href="#estudio">Estúdio</a>
         <a href="#vitrine">Vitrine</a>
         <a href="#loja">Loja</a>
       </nav>

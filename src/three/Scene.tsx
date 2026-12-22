@@ -4,37 +4,46 @@ import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { stage } from "@/lib/stage";
 import { Backdrop } from "./Backdrop";
-import { ease, frameOf, mix, shots } from "./choreography";
+import { frameOf, gapAt, INSIDE, mix } from "./choreography";
 import { ForegroundKeys, Keys } from "./Keys";
-import { Phone } from "./Phone";
+import { newAim, Phone, type Aim } from "./Phone";
+import { Sparks } from "./Sparks";
 import { StudioLight } from "./StudioLight";
 
 const FOV = 26;
 
-function CameraRig({ aim }: { aim: React.RefObject<THREE.Vector3> }) {
+function CameraRig({ aim }: { aim: React.RefObject<Aim> }) {
   const target = useMemo(() => new THREE.Vector3(), []);
   const a = useMemo(() => new THREE.Vector3(), []);
   const b = useMemo(() => new THREE.Vector3(), []);
   useFrame((state) => {
-    const aspect = state.size.width / state.size.height;
+    const { width, height } = state.size;
+    const aspect = width / height;
     const f = frameOf(aspect);
-    const set = f.portrait ? shots.tall : shots.wide;
-    const e = ease(f.t);
-    const k = Math.sin(Math.PI * f.t);
-    const look = (i: number, v: THREE.Vector3) => {
-      const s = set[i];
-      return s.lens ? v.copy(aim.current).add(target.set(...s.aim)) : v.set(...s.aim);
-    };
-    look(f.from, a);
-    look(f.to, b);
-    target.lerpVectors(a, b, e);
     // telas quase quadradas (tablet em pé, por exemplo) pedem um passo atrás
     const fit = f.portrait ? Math.max(1, 0.5 / aspect) : Math.max(1, 1.5 / aspect);
+    a.set(...f.a.aim);
+    b.set(...f.b.aim);
+    if (f.a.follow) a.multiplyScalar(fit).add(aim.current.a);
+    if (f.b.follow) b.multiplyScalar(fit).add(aim.current.b);
+    target.lerpVectors(a, b, f.e);
     // exponencial: a aproximação da lente mantém velocidade aparente constante
-    const dist = Math.exp(mix(Math.log(set[f.from].distance), Math.log(set[f.to].distance), e)) * fit + k * 0.6;
+    let dist = Math.exp(mix(Math.log(f.a.distance), Math.log(f.b.distance), f.e)) * fit + f.k * 0.6;
+    if (f.free) {
+      // fechado, o dobrável ocupa metade do quadro: a câmera chega mais perto
+      dist *= (1 - stage.zoom * 0.42) * (1 - stage.fold * 0.2);
+      target.y += stage.zoom * (f.portrait ? 0.2 : 0.45) * (1 - stage.fold);
+      target.x += stage.zoom * (f.portrait ? 0 : 0.42);
+    }
     const sway = dist * 0.02;
     state.camera.position.set(target.x + stage.pointerX * sway, target.y - stage.pointerY * sway, target.z + dist);
     state.camera.lookAt(target);
+
+    if (stage.tag && f.from >= INSIDE) {
+      state.camera.updateMatrixWorld();
+      a.copy(aim.current.tag).project(state.camera);
+      stage.tag.style.transform = `translate3d(${((a.x + 1) / 2) * width}px, ${((1 - a.y) / 2) * height}px, 0)`;
+    }
   });
   return null;
 }
@@ -57,11 +66,13 @@ function Dust({ count }: { count: number }) {
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uPower: { value: 0 }, uPx: { value: 1 } },
-        vertexShader: `uniform float uTime, uPx; varying float vA;
+        uniforms: { uTime: { value: 0 }, uPower: { value: 0 }, uPx: { value: 1 }, uKick: { value: 0 } },
+        vertexShader: `uniform float uTime, uPx, uKick; varying float vA;
           void main(){ vec3 p = position; float id = position.x*13.7+position.y*7.3;
             p.x += sin(uTime*.15+id)*.4; p.y = mod(p.y+2.5+uTime*(.03+.03*fract(id)),5.)-2.5; 
-            vA = (.35+.65*sin(uTime*.7+id)*.5+.5)*smoothstep(2.5,1.6,abs(p.y));
+            float sw = uKick*(.6+fract(id*1.7)); float cs = cos(sw), sn = sin(sw);
+            p.xy = mat2(cs,sn,-sn,cs)*p.xy*(1.+uKick*.35); p.z += uKick*1.4*fract(id*2.3);
+            vA = (.35+.65*sin(uTime*.7+id)*.5+.5)*smoothstep(2.9,1.6,abs(p.y));
             vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv; gl_PointSize = uPx*(10.+18.*fract(id*3.1))/-mv.z; }`,
         fragmentShader: `uniform float uPower; varying float vA; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(vec3(.93,1.,.8), smoothstep(.5,.05,d)*vA*uPower); }`,
       }),
@@ -69,29 +80,36 @@ function Dust({ count }: { count: number }) {
   );
   useFrame((state) => {
     const f = frameOf(state.size.width / state.size.height);
-    const power = [0.5, 0.75, 0];
     mat.uniforms.uTime.value = state.clock.elapsedTime;
     mat.uniforms.uPx.value = state.gl.getPixelRatio();
-    mat.uniforms.uPower.value = mix(power[f.from], power[f.to], f.t) * f.enter;
+    // na transição a poeira gira e se abre junto com as teclas
+    const kick = f.free ? Math.sin(Math.PI * f.wipe) : f.k;
+    mat.uniforms.uKick.value = kick;
+    mat.uniforms.uPower.value = mix(f.lookA.light.dust, f.lookB.light.dust, f.free ? f.wipe : f.t) * f.enter * (1 + kick * 0.8);
   });
   return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} />;
 }
 
-export function Lights() {
+export function Lights({ aim }: { aim?: React.RefObject<Aim> }) {
   const key = useRef<THREE.DirectionalLight>(null!);
   const sweep = useRef<THREE.PointLight>(null!);
   const scene = useThree((s) => s.scene);
   useFrame((state) => {
     const f = frameOf(state.size.width / state.size.height);
-    const e = ease(f.t);
-    const at = (v: number[]) => mix(v[f.from], v[f.to], e);
-    scene.environmentIntensity = at([1.15, 1, 1.35]);
-    key.current.intensity = at([2.6, 1.7, 2.3]);
-    // luz que varre o metal, mais forte no mundo grafite
+    const c = f.free ? f.wipe : f.e;
+    const at = (k: "room" | "key" | "sweep") => mix(f.lookA.light[k], f.lookB.light[k], c);
+    scene.environmentIntensity = at("room");
+    key.current.intensity = at("key");
+    // luz que varre o metal: tem ritmo próprio e obedece ao ponteiro
     const t = state.clock.elapsedTime * 0.55;
-    const c = f.portrait ? shots.tall[0].pos : shots.wide[0].pos;
-    sweep.current.position.set(c[0] + Math.sin(t) * 2.4, c[1] + 0.6 + Math.cos(t * 0.8) * 1.1, 2.3);
-    sweep.current.intensity = at([4, 16, 0]);
+    const x = mix(f.a.pos[0], f.b.pos[0], f.e);
+    const y = mix(f.a.pos[1], f.b.pos[1], f.e);
+    const p = sweep.current.position;
+    p.set(x + Math.sin(t) * 2.4 + stage.pointerX * 1.5, y + 0.6 + Math.cos(t * 0.8) * 1.1 - stage.pointerY * 1.2, 2.3);
+    // com o aparelho aberto, a luz acompanha a parte em foco
+    const open = Math.min(1, gapAt(f, 0) - gapAt(f, 6));
+    if (aim && open > 0) p.lerp(aim.current.tag, open * 0.6).setZ(mix(2.3, aim.current.tag.z + 1.5, open));
+    sweep.current.intensity = at("sweep") * (1 - open * 0.45) + (f.free ? Math.sin(Math.PI * stage.burst) * 14 : 0);
   });
   return (
     <>
@@ -104,16 +122,17 @@ export function Lights() {
 
 /** Tudo o que aparece no palco, na ordem em que um depende do outro. */
 export function StageScene({ dust }: { dust: number }) {
-  const aim = useRef(new THREE.Vector3());
+  const aim = useRef(newAim());
   return (
     <>
       <Backdrop />
-      <Lights />
+      <Lights aim={aim} />
       <Phone aim={aim} />
       <CameraRig aim={aim} />
       <Keys aim={aim} />
       <ForegroundKeys />
       <Dust count={dust} />
+      <Sparks count={dust * 5} />
     </>
   );
 }
@@ -137,10 +156,22 @@ function Pace({ onSlow }: { onSlow: (fps: number) => void }) {
   return null;
 }
 
+/**
+ * Prepara shaders e texturas de tudo, inclusive do que ainda está escondido,
+ * enquanto a abertura toca. Sem isto, o aparelho engasgaria ao se abrir.
+ */
 function Ready({ onReady }: { onReady: () => void }) {
   const n = useRef(0);
-  useFrame(() => {
-    if (++n.current === 3) onReady();
+  useFrame(({ gl, scene, camera }) => {
+    if (++n.current !== 2) return;
+    const warm = gl.compileAsync(scene, camera).then(() =>
+      scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m?.map) gl.initTexture(m.map);
+        if (m?.emissiveMap) gl.initTexture(m.emissiveMap);
+      }),
+    );
+    Promise.race([warm, new Promise((r) => setTimeout(r, 4000))]).then(onReady, onReady);
   });
   return null;
 }

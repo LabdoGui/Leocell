@@ -12,37 +12,45 @@ type PebbleOptions = {
   /** expoente da superelipse: 2 = círculo, 2.6 = canto contínuo */
   n?: number;
   corner?: number;
+  /** raio dos cantos de baixo, quando diferente (metades do dobrável) */
+  foot?: number;
+  /** abre um vão no meio: o sólido vira um aro */
+  hole?: { w: number; h: number; r: number };
 };
 
 /**
  * Sólido de cantos contínuos com normais analíticas. O ExtrudeGeometry deixa
  * facetas visíveis em metal polido; aqui o reflexo corre liso pela borda.
  */
-export function pebble({ w, h, r, d, bevel, dome = 0, n = 2.5, corner = 20 }: PebbleOptions) {
+export function pebble({ w, h, r, d, bevel, dome = 0, n = 2.5, corner = 20, foot, hole }: PebbleOptions) {
   const hw = w / 2 - bevel;
   const hh = h / 2 - bevel;
-  const cr = Math.max(r - bevel, 0.0001);
-  const outline: [number, number, number, number][] = [];
   const quad = [
     [1, 1],
     [-1, 1],
     [-1, -1],
     [1, -1],
   ];
-  quad.forEach(([sx, sy], q) => {
-    for (let i = 0; i <= corner; i++) {
-      const t0 = (i / corner) * (Math.PI / 2);
-      const t = q % 2 === 0 ? t0 : Math.PI / 2 - t0;
-      const c = Math.cos(t);
-      const s = Math.sin(t);
-      const x = sx * (hw - cr + cr * Math.pow(Math.max(c, 0), 2 / n));
-      const y = sy * (hh - cr + cr * Math.pow(Math.max(s, 0), 2 / n));
-      const nx = sx * Math.pow(Math.max(c, 0), 2 - 2 / n);
-      const ny = sy * Math.pow(Math.max(s, 0), 2 - 2 / n);
-      const l = Math.hypot(nx, ny) || 1;
-      outline.push([x, y, nx / l, ny / l]);
-    }
-  });
+  const trace = (hw: number, hh: number, radius: number, footRadius: number) => {
+    const out: [number, number, number, number][] = [];
+    quad.forEach(([sx, sy], q) => {
+      const cr = Math.max(sy > 0 ? radius : footRadius, 0.0001);
+      for (let i = 0; i <= corner; i++) {
+        const t0 = (i / corner) * (Math.PI / 2);
+        const t = q % 2 === 0 ? t0 : Math.PI / 2 - t0;
+        const c = Math.cos(t);
+        const s = Math.sin(t);
+        const x = sx * (hw - cr + cr * Math.pow(Math.max(c, 0), 2 / n));
+        const y = sy * (hh - cr + cr * Math.pow(Math.max(s, 0), 2 / n));
+        const nx = sx * Math.pow(Math.max(c, 0), 2 - 2 / n);
+        const ny = sy * Math.pow(Math.max(s, 0), 2 - 2 / n);
+        const l = Math.hypot(nx, ny) || 1;
+        out.push([x, y, nx / l, ny / l]);
+      }
+    });
+    return out;
+  };
+  const outline = trace(hw, hh, r - bevel, (foot ?? r) - bevel);
 
   // perfil: [deslocamento para fora, z, normal para fora, normal z]
   const profile: [number, number, number, number][] = [];
@@ -98,8 +106,43 @@ export function pebble({ w, h, r, d, bevel, dome = 0, n = 2.5, corner = 20 }: Pe
         else idx.push(a, a + N, b, b, a + N, b + N);
       }
   };
-  cap(true);
-  cap(false);
+  if (hole) {
+    const inner = trace(hole.w / 2, hole.h / 2, hole.r, hole.r);
+    // [contorno, z, sentido da normal]: face da frente, parede interna, face de trás
+    const strip = (rows: [typeof inner, number][], normal: (p: (typeof inner)[number]) => [number, number, number]) => {
+      const base = pos.length / 3;
+      rows.forEach(([line, z]) => line.forEach((p) => push(p[0], p[1], z, ...normal(p))));
+      for (let i = 0; i < N; i++) {
+        const a = base + i;
+        const b = base + ((i + 1) % N);
+        idx.push(a, b, a + N, b, b + N, a + N);
+      }
+    };
+    strip(
+      [
+        [outline, d / 2],
+        [inner, d / 2],
+      ],
+      () => [0, 0, 1],
+    );
+    strip(
+      [
+        [inner, d / 2],
+        [inner, -d / 2],
+      ],
+      (p) => [-p[2], -p[3], 0],
+    );
+    strip(
+      [
+        [inner, -d / 2],
+        [outline, -d / 2],
+      ],
+      () => [0, 0, -1],
+    );
+  } else {
+    cap(true);
+    cap(false);
+  }
 
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));

@@ -1,5 +1,18 @@
+export type Tone = "ink" | "paper";
+
+/** Um ambiente: luz e fundo, cor do aparelho e das teclas. */
+export type Look = {
+  tone: Tone;
+  /** cores do fundo: centro, borda, feixe de luz; `shade` é a sombra no chão */
+  field: { center: string; edge: string; beam: string; beamPower: number; shade: number };
+  body: { frame: string; back: string; logo: string };
+  keys: { cap: string; print: string };
+  /** luz do estúdio, luz principal, luz que varre o metal, poeira e cor das faíscas */
+  light: { room: number; key: number; sweep: number; dust: number; spark: string };
+};
+
 /** No teclado do telefone, L-E-O se disca 5-3-6. Cada tecla abre um mundo. */
-export type World = {
+export type World = Look & {
   digit: string;
   letters: string;
   /** posição da letra de LEO dentro de `letters` */
@@ -9,11 +22,6 @@ export type World = {
   text: string;
   cta: string;
   message: string;
-  tone: "ink" | "paper";
-  /** cores do fundo: centro, borda, feixe de luz */
-  field: { center: string; edge: string; beam: string; beamPower: number };
-  body: { frame: string; back: string };
-  keys: { cap: string; print: string };
 };
 
 export const worlds: World[] = [
@@ -27,9 +35,10 @@ export const worlds: World[] = [
     cta: "Pedir pelo WhatsApp",
     message: "Olá, LeoCell! Quero ver os smartphones disponíveis.",
     tone: "ink",
-    field: { center: "#97d846", edge: "#64a622", beam: "#f1ffd0", beamPower: 0.42 },
-    body: { frame: "#a4e05a", back: "#3c7016" },
+    field: { center: "#97d846", edge: "#64a622", beam: "#f1ffd0", beamPower: 0.42, shade: 0.42 },
+    body: { frame: "#a4e05a", back: "#3c7016", logo: "#eef2ea" },
     keys: { cap: "#f7f9f4", print: "#11130f" },
+    light: { room: 1.15, key: 2.6, sweep: 4, dust: 0.5, spark: "#ffffff" },
   },
   {
     digit: "3",
@@ -41,9 +50,10 @@ export const worlds: World[] = [
     cta: "Avaliar meu aparelho",
     message: "Olá, LeoCell! Quero avaliar meu celular usado.",
     tone: "paper",
-    field: { center: "#454b48", edge: "#0c0e0d", beam: "#dff5c4", beamPower: 0.62 },
-    body: { frame: "#c9cdcb", back: "#3b3e3e" },
+    field: { center: "#454b48", edge: "#0c0e0d", beam: "#dff5c4", beamPower: 0.62, shade: 0.42 },
+    body: { frame: "#c9cdcb", back: "#3b3e3e", logo: "#eef2ea" },
     keys: { cap: "#74b62c", print: "#11130f" },
+    light: { room: 1, key: 1.7, sweep: 16, dust: 0.75, spark: "#c9f58a" },
   },
   {
     digit: "6",
@@ -55,9 +65,10 @@ export const worlds: World[] = [
     cta: "Combinar uma visita",
     message: "Olá, LeoCell! Quero visitar a loja.",
     tone: "ink",
-    field: { center: "#ffffff", edge: "#d3d9d0", beam: "#ffffff", beamPower: 0.35 },
-    body: { frame: "#ffffff", back: "#f3f4f3" },
+    field: { center: "#ffffff", edge: "#d3d9d0", beam: "#ffffff", beamPower: 0.35, shade: 0 },
+    body: { frame: "#ffffff", back: "#f3f4f3", logo: "#3c423b" },
     keys: { cap: "#1b1e1c", print: "#f7f9f4" },
+    light: { room: 1.35, key: 2.3, sweep: 0, dust: 0, spark: "#74b62c" },
   },
 ];
 
@@ -75,14 +86,21 @@ export function readWorld(p: number) {
   return { tone: t > 0.36 ? from + 1 : from, text: t < 0.26 ? from : t > 0.52 ? from + 1 : -1 };
 }
 
-/** progresso do scroll (0..1) → posição contínua entre mundos (0..2) */
-export function worldAt(s: number) {
-  for (let i = 0; i < HOLDS.length; i++) {
-    if (s <= HOLDS[i][1]) {
-      if (s >= HOLDS[i][0] || i === 0) return i;
-      const a = HOLDS[i - 1][1];
-      return i - 1 + (s - a) / (HOLDS[i][0] - a);
+/** progresso do scroll (0..1) → posição contínua entre paradas (0..n-1) */
+export function track(s: number, holds: [number, number][]) {
+  for (let i = 0; i < holds.length; i++) {
+    if (s <= holds[i][1]) {
+      if (s >= holds[i][0] || i === 0) return i;
+      const a = holds[i - 1][1];
+      return i - 1 + (s - a) / (holds[i][0] - a);
     }
   }
-  return HOLDS.length - 1;
+  return holds.length - 1;
+}
+
+/** o caminho de volta: parada (0..n-1, com fração entre paradas) → progresso do scroll */
+export function seek(p: number, holds: [number, number][]) {
+  const i = Math.min(Math.floor(p), holds.length - 1);
+  if (p === i) return i === 0 ? 0 : (holds[i][0] + holds[i][1]) / 2;
+  return holds[i][1] + (holds[i + 1][0] - holds[i][1]) * (p - i);
 }

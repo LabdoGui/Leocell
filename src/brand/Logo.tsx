@@ -1,6 +1,6 @@
 import { LOGO_VIEWBOX, logoPaths } from "./logo-paths";
 
-const mascotColors = { sil: "#11130f", skin: "#fec3b4", green: "#74b62c", shorts: "#e8e8e8", white: "#ffffff", lines: "#2a3320" };
+export const mascotColors = { sil: "#11130f", skin: "#fec3b4", green: "#74b62c", shorts: "#e8e8e8", white: "#ffffff", lines: "#2a3320" };
 
 /** Desenha a marca uma única vez na página; todo o resto a reutiliza com <use>. */
 export function LogoDefs() {

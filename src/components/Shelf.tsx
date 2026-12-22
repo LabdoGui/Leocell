@@ -2,9 +2,12 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useRef } from "react";
+import { finishes, models } from "@/lib/models";
+import { showModel } from "./Studio";
 import { WhatsAppButton } from "./WhatsAppButton";
 
-const pieces = ["Verde", "Grafite", "Branco"];
+/** cada formato na cor em que o estúdio o apresenta */
+const sides = ["verso", "frente", "frente"];
 
 export function Shelf() {
   const root = useRef<HTMLElement>(null);
@@ -35,11 +38,16 @@ export function Shelf() {
         <p>Os aparelhos desta prateleira são ilustrativos. Modelos, preços e estoque de verdade aparecem aqui quando a loja cadastrar os produtos.</p>
       </div>
       <ul className="shelf-row">
-        {pieces.map((p, i) => (
-          <li key={p} className="piece">
-            <img src={`/stills/vitrine-${i}.webp`} width={760} height={1000} alt={`Aparelho ilustrativo na cor ${p.toLowerCase()}`} loading="lazy" />
+        {models.map((m, i) => (
+          <li key={m.slug} className="piece">
+            <img src={`/stills/estudio-${m.slug}-${m.finish}-${sides[i]}.webp`} width={760} height={1000} alt={`Aparelho ilustrativo ${m.name.toLowerCase()} na cor ${finishes[m.finish].name.toLowerCase()}`} loading="lazy" />
             <div className="board" aria-hidden />
-            <h3>{p}</h3>
+            <div className="piece-head">
+              <h3>{m.name}</h3>
+              <button type="button" onClick={() => showModel(i)}>
+                Ver no estúdio
+              </button>
+            </div>
             <dl>
               <div>
                 <dt>Modelo</dt>

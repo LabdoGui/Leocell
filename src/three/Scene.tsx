@@ -42,7 +42,12 @@ function CameraRig({ aim }: { aim: React.RefObject<Aim> }) {
     if (stage.tag && f.from >= INSIDE) {
       state.camera.updateMatrixWorld();
       a.copy(aim.current.tag).project(state.camera);
-      stage.tag.style.transform = `translate3d(${((a.x + 1) / 2) * width}px, ${((1 - a.y) / 2) * height}px, 0)`;
+      const x = ((a.x + 1) / 2) * width;
+      const y = ((1 - a.y) / 2) * height;
+      stage.tag.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      // abre para o lado que tem espaço: nem fora da tela, nem sob o cabeçalho
+      const side = `${y < 190 ? "down" : "up"}-${x > width - 160 ? "left" : "right"}`;
+      if (stage.tag.dataset.side !== side) stage.tag.dataset.side = side;
     }
   });
   return null;

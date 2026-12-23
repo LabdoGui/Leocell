@@ -61,9 +61,12 @@ Ninguém se cadastra sozinho. O dono gera um código de uso único, preso ao e-m
 
 "Mais vistos" soma uma visualização por produto e por visita, sem guardar nada sobre quem viu; quem é da equipe não conta. As garantias guardam nome, telefone e IMEI de clientes: dados pessoais, visíveis só para a equipe.
 
-**Sem banco configurado, tudo funciona em demonstração:** as mudanças ficam no navegador e o painel não pede senha.
+O projeto fica na organização "Leocellcelulares" do Supabase, no plano gratuito, e o endereço dele está em `src/lib/site.ts`. **`npm run dev` já usa o banco de verdade:** para mexer sem risco, rode em demonstração (as mudanças ficam no navegador e o painel não pede senha) ou com o banco local.
+
+No plano gratuito, o Supabase pausa o projeto depois de cerca de 7 dias com pouco uso (a retomada é um clique no painel deles) e não faz cópia de segurança: baixe uma de tempos em tempos com `npx supabase db dump`.
 
 ```bash
+NEXT_PUBLIC_SUPABASE_URL= npm run dev         # demonstração, sem banco
 npm i -D supabase && npx supabase start      # banco local, requer Docker
 npm run test:banco                           # quem pode o quê, pela API
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_KEY=<chave publishable> npm run dev

@@ -14,11 +14,12 @@ export const site = {
   /**
    * Banco de dados (Supabase). A chave "publishable" é feita para ficar à vista: quem protege
    * os dados são as regras de acesso em supabase/migrations. A chave secreta nunca entra aqui.
-   * Vazio, o site roda em demonstração: catálogo inicial e mudanças só neste navegador.
+   * Com NEXT_PUBLIC_SUPABASE_URL vazia, o site roda em demonstração: catálogo inicial e
+   * mudanças só neste navegador.
    */
   db: {
-    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    key: process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "",
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://wjtcndyvpqhzvxsoxkkq.supabase.co",
+    key: process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "sb_publishable_DBffqhkxT-c6zJNTp5MFrA_RSUFqvK6",
   },
 };
 

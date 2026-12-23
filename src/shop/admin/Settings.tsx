@@ -55,7 +55,7 @@ export function Settings() {
         ) : (
           <>
             <p>O site mostra preços e estoques como valores reais da loja.</p>
-            <button type="button" className="btn btn-soft" onClick={() => save({ demo: true }, "Aviso de volta ao site.")}>
+            <button type="button" className="btn" onClick={() => save({ demo: true }, "Aviso de volta ao site.")}>
               Voltar a avisar
             </button>
           </>
@@ -66,7 +66,7 @@ export function Settings() {
         <section className="box">
           <h2>Recomeçar</h2>
           <p>Apaga o que você mudou neste navegador e volta ao catálogo inicial. No site com banco de dados, aqui fica a lista de quem pode entrar.</p>
-          <Sure className="btn btn-soft" ask="Desfazer tudo" sure="Confirmar: desfazer tudo" onYes={() => (demo.reset(), refresh(), say("Tudo voltou ao catálogo inicial."))} />
+          <Sure className="btn" ask="Desfazer tudo" sure="Confirmar: desfazer tudo" onYes={() => (demo.reset(), refresh(), say("Tudo voltou ao catálogo inicial."))} />
         </section>
       ) : (
         me.owner && <Team />
@@ -143,7 +143,7 @@ function Team() {
             </a>
             <button
               type="button"
-              className="btn btn-soft"
+              className="btn"
               onClick={() =>
                 navigator.clipboard.writeText(note).then(
                   () => say("Convite copiado."),

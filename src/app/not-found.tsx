@@ -17,7 +17,7 @@ export default function NotFound() {
           </h1>
           <p>Esta página não existe ou mudou de endereço.</p>
           <p className="lost-do">
-            <a href="/catalogo" className="btn">
+            <a href="/catalogo" className="btn btn-green">
               Ver o catálogo
             </a>
             <a href="/">Página inicial</a>

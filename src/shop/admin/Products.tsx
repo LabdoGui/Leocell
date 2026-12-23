@@ -74,7 +74,7 @@ export function Products() {
           <button type="button" className="btn btn-green" onClick={() => setEditing("new")}>
             Cadastrar produto
           </button>
-          <button type="button" className="btn btn-soft" onClick={printLabels} disabled={!listed.length}>
+          <button type="button" className="btn" onClick={printLabels} disabled={!listed.length}>
             Imprimir QR Codes ({listed.length})
           </button>
         </div>

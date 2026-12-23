@@ -10,17 +10,17 @@ npm run build    # gera o site estático em out/
 
 ## Conceito
 
-O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E‑O se disca 5‑3‑6**, e isso organiza a página: cada tecla abre um mundo, com cor, luz e assunto próprios.
+O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E‑O se disca 5‑3‑6**, e isso organiza a página: cada tecla abre um mundo, com aparelho, luz e assunto próprios.
 
 | Tecla | Título | Mundo |
 | --- | --- | --- |
-| 5 JK**L** | **L**eve o novo | verde |
-| 3 D**E**F | **E**ntregue o usado | grafite |
-| 6 MN**O** | **O**lhe de perto | branco; a lente da câmera faz o "O" |
+| 5 JK**L** | **L**eve o novo | a tela, sobre grafite médio |
+| 3 D**E**F | **E**ntregue o usado | aparelho prateado, sala quase preta |
+| 6 MN**O** | **O**lhe de perto | aparelho preto, luz de aço; a lente da câmera faz o "O" |
 
 ## Identidade
 
-- **Cores:** verde `#74b62c` (medido na logo), verde‑luz `#97d846`, preto `#11130f`, grafite `#2b2f2e`, branco `#f7f9f4`.
+- **Cores:** grafite, do `#565d59` ao `#0b0d0c`, em toda parte; prata `#dfe3e1`, branco `#f7f9f4` e preto `#11130f` nos aparelhos. O verde da logo (`#74b62c`, `#97d846` na tela) é a cor da tecla apertada: a ação principal, a opção marcada e a tecla‑título da cena. Fora disso, não aparece em áreas grandes.
 - **Tipografia:** Outfit (licença aberta). Peso 700 com peso 200, a mesma relação de "LeoCell" com "Telecom" na logo.
 - **Forma:** a tecla. Botões, seletor, avisos e peças 3D têm canto contínuo e espessura.
 - **Logo:** vetor oficial da LeoCell (PDF), na versão horizontal; letras pretas ou brancas conforme o fundo, contorno verde. A versão empilhada é o ícone do site e do atalho no celular.

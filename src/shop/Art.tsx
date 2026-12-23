@@ -8,12 +8,12 @@ const lenses = (
   </>
 );
 
-/** Desenhos dos acessórios. a = corpo, b = espessura, c = detalhe escuro, d = verde, e = traço */
+/** Desenhos dos acessórios. a = corpo, b = espessura, c = detalhe escuro, d = luz verde, e = traço, g = superfície cinza */
 const art: Record<Kind, React.ReactNode> = {
   case: (
     <>
       <rect className="b" x="32" y="10" width="56" height="106" rx="15" />
-      <rect className="d" x="32" y="5" width="56" height="106" rx="15" />
+      <rect className="g" x="32" y="5" width="56" height="106" rx="15" />
       {lenses}
     </>
   ),
@@ -38,7 +38,7 @@ const art: Record<Kind, React.ReactNode> = {
   film: (
     <>
       <rect className="c" x="22" y="12" width="52" height="100" rx="13" />
-      <rect className="d" x="26" y="16" width="44" height="92" rx="10" />
+      <rect className="g" x="26" y="16" width="44" height="92" rx="10" />
       <rect className="glass" x="42" y="6" width="54" height="102" rx="13" />
       <path className="e" d="M52 32 70 14M54 46 84 16" />
     </>
@@ -46,7 +46,7 @@ const art: Record<Kind, React.ReactNode> = {
   privacy: (
     <>
       <rect className="c" x="22" y="12" width="52" height="100" rx="13" />
-      <rect className="d" x="26" y="16" width="44" height="92" rx="10" />
+      <rect className="g" x="26" y="16" width="44" height="92" rx="10" />
       <rect className="glass dark" x="42" y="6" width="54" height="102" rx="13" />
       <path className="e" d="M54 14v86M62 12v90M70 12v90M78 12v90M86 14v86" />
     </>
@@ -99,7 +99,7 @@ const art: Record<Kind, React.ReactNode> = {
     <>
       <rect className="b" x="28" y="11" width="64" height="104" rx="18" />
       <rect className="c" x="28" y="6" width="64" height="104" rx="18" />
-      <rect className="d" x="38" y="50" width="44" height="50" rx="10" />
+      <rect className="g" x="38" y="50" width="44" height="50" rx="10" />
       {[0, 1, 2, 3].map((i) => (
         <circle key={i} className={i < 3 ? "d" : "b"} cx={42 + i * 12} cy="25" r="3.5" />
       ))}
@@ -136,8 +136,8 @@ const art: Record<Kind, React.ReactNode> = {
     <>
       <rect className="b" x="10" y="33" width="100" height="66" rx="30" />
       <rect className="c" x="10" y="27" width="100" height="66" rx="30" />
-      <circle className="d" cx="40" cy="60" r="19" />
-      <circle className="d" cx="80" cy="60" r="19" />
+      <circle className="g" cx="40" cy="60" r="19" />
+      <circle className="g" cx="80" cy="60" r="19" />
       <circle className="c" cx="40" cy="60" r="7" />
       <circle className="c" cx="80" cy="60" r="7" />
     </>

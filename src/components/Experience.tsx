@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { detectQuality, saveChoice, type Quality } from "@/lib/quality";
-import type { Tone } from "@/lib/worlds";
 import { Intro } from "./Intro";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,9 +13,6 @@ type Experience = {
   setQuality: (q: Quality, remember?: boolean) => void;
   sceneReady: boolean;
   markReady: () => void;
-  /** cor da interface sobre o palco 3D, ditada pelo ambiente à mostra */
-  stageTone: Tone;
-  setStageTone: (t: Tone) => void;
   replayIntro: () => void;
 };
 
@@ -26,7 +22,6 @@ export const useExperience = () => useContext(Ctx);
 export function ExperienceProvider({ children }: { children: React.ReactNode }) {
   const [quality, setQ] = useState<Quality | null>(null);
   const [sceneReady, setReady] = useState(false);
-  const [stageTone, setStageTone] = useState<Tone>("ink");
   const [run, setRun] = useState(0);
 
   useEffect(() => {
@@ -49,10 +44,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     setRun((n) => n + 1);
   }, []);
 
-  const value = useMemo(
-    () => ({ quality, setQuality, sceneReady, markReady, stageTone, setStageTone, replayIntro }),
-    [quality, setQuality, sceneReady, markReady, stageTone, replayIntro],
-  );
+  const value = useMemo(() => ({ quality, setQuality, sceneReady, markReady, replayIntro }), [quality, setQuality, sceneReady, markReady, replayIntro]);
 
   return (
     <Ctx.Provider value={value}>

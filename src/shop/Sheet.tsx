@@ -174,7 +174,7 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
           <WhatsAppButton message={`Olá, LeoCell! ${ask}`} className="btn-green">
             {v.stock > 0 ? "Quero este" : "Encomendar"}
           </WhatsAppButton>
-          <button type="button" className="btn btn-soft" aria-pressed={picked} onClick={onCompare}>
+          <button type="button" className="btn" aria-pressed={picked} onClick={onCompare}>
             {picked ? "Na comparação" : "Comparar"}
           </button>
         </div>

@@ -36,7 +36,7 @@ export function Sparks({ count }: { count: number }) {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uT: { value: 1 }, uPx: { value: 1 }, uColor: { value: new THREE.Color() }, uGlow: { value: 0 } },
+        uniforms: { uT: { value: 1 }, uPx: { value: 1 }, uColor: { value: new THREE.Color() } },
         vertexShader: `attribute float seed; uniform float uT, uPx; varying float vA;
           void main(){
             float t = clamp(uT*1.25-seed*.25,0.,1.); float b = sin(3.14159*pow(t,.7));
@@ -48,9 +48,9 @@ export function Sparks({ count }: { count: number }) {
             vA = smoothstep(0.,.18,t)*smoothstep(1.,.7,t);
             vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
             gl_PointSize = uPx*(26.+60.*pow(fract(seed*17.),3.))/-mv.z; }`,
-        fragmentShader: `uniform vec3 uColor; uniform float uGlow; varying float vA;
+        fragmentShader: `uniform vec3 uColor; varying float vA;
           void main(){ float d = length(gl_PointCoord-.5); float core = smoothstep(.32,.12,d);
-            gl_FragColor = vec4(uColor, (core+uGlow*.35*smoothstep(.5,.1,d))*vA); }`,
+            gl_FragColor = vec4(uColor, (core+.35*smoothstep(.5,.1,d))*vA); }`,
       }),
     [],
   );
@@ -72,7 +72,6 @@ export function Sparks({ count }: { count: number }) {
     ref.current.position.set(pos[0], pos[1], pos[2]);
     mat.uniforms.uT.value = t;
     mat.uniforms.uPx.value = state.gl.getPixelRatio();
-    mat.uniforms.uGlow.value = f.lookB.tone === "paper" ? 1 : 0;
     mat.uniforms.uColor.value.copy(paintOf(f.lookB).spark);
   });
   return <points ref={ref} geometry={geo} material={mat} frustumCulled={false} visible={false} renderOrder={5} />;

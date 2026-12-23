@@ -15,7 +15,7 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Estúdio 360°: três formatos, quatro acabamentos, giro livre. */
 export function Studio() {
-  const { quality, stageTone, setStageTone } = useExperience();
+  const { quality } = useExperience();
   const full = quality === "full";
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
@@ -40,7 +40,6 @@ export function Studio() {
       stage.finishFrom = stage.finish;
       stage.finish = i;
       stage.tint = 0;
-      gsap.delayedCall(still() ? 0 : 0.32, () => stage.room && setStageTone(finishes[stage.finish].tone));
       tint.current = gsap.to(stage, {
         tint: 1,
         duration: still() ? 0.01 : 1.4,
@@ -52,7 +51,7 @@ export function Studio() {
         },
       });
     },
-    [setStageTone],
+    [],
   );
 
   const swap = useRef<gsap.core.Timeline>(null);
@@ -134,8 +133,8 @@ export function Studio() {
   const m = models[model];
 
   return (
-    <section ref={section} id="estudio" className="studio" data-tone="stage" data-stage aria-label="Estúdio 360 graus">
-      <div ref={pin} className="pin" data-on={full ? stageTone : f.tone} style={quality === "lite" ? { background: `radial-gradient(90% 100% at 70% 50%, ${f.field.center}, ${f.field.edge})` } : undefined}>
+    <section ref={section} id="estudio" className="studio" data-bar="" data-stage aria-label="Estúdio 360 graus">
+      <div ref={pin} className="pin" style={quality === "lite" ? { background: `radial-gradient(90% 100% at 70% 50%, ${f.field.center}, ${f.field.edge})` } : undefined}>
         {quality === "lite" && (
           <div className="studio-still">
             <img src={`/stills/estudio-${m.slug}-${finish}-${closed ? "fechado" : side}.webp`} width={760} height={1000} alt={`Aparelho ilustrativo ${m.name.toLowerCase()}, cor ${f.name.toLowerCase()}, ${closed ? "fechado" : side}`} loading="lazy" />
@@ -166,7 +165,7 @@ export function Studio() {
                 </label>
               ))}
             </fieldset>
-            <WhatsAppButton message={`Olá, LeoCell! Procuro um aparelho no formato ${m.name.toLowerCase()}, na cor ${f.name.toLowerCase()}.`}>Procurar um assim</WhatsAppButton>
+            <WhatsAppButton message={`Olá, LeoCell! Procuro um aparelho no formato ${m.name.toLowerCase()}, na cor ${f.name.toLowerCase()}.`} className="btn-green">Procurar um assim</WhatsAppButton>
           </div>
 
           <div className="turntable">

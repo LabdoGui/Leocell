@@ -4,15 +4,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, useState } from "react";
 import { INSIDE_HEIGHT, INSIDE_HOLDS, parts } from "@/lib/inside";
-import { finishes } from "@/lib/models";
 import { stage } from "@/lib/stage";
 import { scrollToY, useDrag } from "@/lib/useDrag";
-import { HOLDS, readWorld, seek, track, worlds } from "@/lib/worlds";
+import { seek, track } from "@/lib/worlds";
 import { useExperience } from "./Experience";
 
 /** Vista explodida: o scroll abre o aparelho, passeia por seis partes e o fecha. */
 export function Inside() {
-  const { quality, setStageTone } = useExperience();
+  const { quality } = useExperience();
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   /** -1 = título, 0..5 = parte em foco, 6 = fechado */
@@ -25,7 +24,6 @@ export function Inside() {
         const q = track(stage.inside, INSIDE_HOLDS);
         setPart(q < 0.5 ? -1 : q > 6.45 ? 6 : Math.round(q) - 1);
         setSettled(Math.abs(q - Math.round(q)) < 0.22);
-        if (stage.room) setStageTone(q > 7.36 ? finishes[stage.finish].tone : "paper");
       };
       // o teclado cobre a tela inteira neste instante: a cena troca de sala sem ninguém ver
       ScrollTrigger.create({
@@ -39,7 +37,6 @@ export function Inside() {
         onLeaveBack: () => {
           stage.room = 0;
           stage.place?.();
-          setStageTone(worlds[readWorld(track(stage.scroll, HOLDS)).tone].tone);
         },
       });
       gsap.to(stage, {
@@ -61,7 +58,7 @@ export function Inside() {
   const open = part >= 0 && part < 6;
 
   return (
-    <section ref={section} id="por-dentro" className="inside" style={{ height: `${INSIDE_HEIGHT}svh` }} data-tone="stage" data-stage aria-label="Por dentro do aparelho">
+    <section ref={section} id="por-dentro" className="inside" style={{ height: `${INSIDE_HEIGHT}svh` }} data-bar="" data-stage aria-label="Por dentro do aparelho">
       <div ref={pin} className="pin">
         {quality === "lite" &&
           [-1, ...parts.keys()].map((i) => (

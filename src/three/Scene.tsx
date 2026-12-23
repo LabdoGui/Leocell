@@ -79,7 +79,7 @@ function Dust({ count }: { count: number }) {
             p.xy = mat2(cs,sn,-sn,cs)*p.xy*(1.+uKick*.35); p.z += uKick*1.4*fract(id*2.3);
             vA = (.35+.65*sin(uTime*.7+id)*.5+.5)*smoothstep(2.9,1.6,abs(p.y));
             vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv; gl_PointSize = uPx*(10.+18.*fract(id*3.1))/-mv.z; }`,
-        fragmentShader: `uniform float uPower; varying float vA; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(vec3(.93,1.,.8), smoothstep(.5,.05,d)*vA*uPower); }`,
+        fragmentShader: `uniform float uPower; varying float vA; void main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(vec3(1.), smoothstep(.5,.05,d)*vA*uPower); }`,
       }),
     [],
   );

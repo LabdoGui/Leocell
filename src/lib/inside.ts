@@ -1,4 +1,4 @@
-import type { Look } from "./worlds";
+import { LEO, type Look } from "./worlds";
 
 /** Partes mostradas na vista explodida. As dicas valem para qualquer smartphone usado. */
 export const parts = [
@@ -28,9 +28,8 @@ export const INSIDE_HOLDS = (
 ).map(([a, b]) => [a / INSIDE_HEIGHT, b / INSIDE_HEIGHT] as [number, number]);
 
 export const insideLook: Look = {
-  tone: "paper",
-  field: { center: "#3c7a12", edge: "#0a1605", beam: "#d8ff9a", beamPower: 0.5, shade: 0.3 },
-  body: { frame: "#d5dad5", back: "#8ccc3a", logo: "#16240a" },
-  keys: { cap: "#f7f9f4", print: "#11130f" },
-  light: { room: 1.1, key: 2.4, sweep: 9, dust: 0.7, spark: "#c9f58a" },
+  field: { center: "#4a514d", edge: "#090b0a", beam: "#ffffff", beamPower: 0.45, shade: 0.4 },
+  body: { frame: "#d5dad5", back: "#b9bfbb", logo: "#11130f" },
+  keys: { cap: "#343a37", print: "#f7f9f4", hit: LEO },
+  light: { room: 1.1, key: 2.4, sweep: 9, dust: 0.6, spark: "#c9f58a" },
 };

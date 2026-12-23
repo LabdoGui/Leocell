@@ -1,7 +1,7 @@
 "use client";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { stage } from "@/lib/stage";
 import { scrollToY, useDrag } from "@/lib/useDrag";
 import { HOLDS, readWorld, seek, track, worlds } from "@/lib/worlds";
@@ -9,7 +9,7 @@ import { useExperience } from "./Experience";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 export function Hero() {
-  const { quality, setStageTone } = useExperience();
+  const { quality } = useExperience();
   const section = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -22,7 +22,7 @@ export function Hero() {
         ease: "none",
         onUpdate: () => {
           const w = readWorld(track(stage.scroll, HOLDS));
-          setActive(w.tone);
+          setActive(w.world);
           setText(w.text);
         },
         scrollTrigger: { trigger: section.current, start: "top top", end: "bottom bottom", scrub: quality === "lite" ? true : 0.9 },
@@ -30,10 +30,6 @@ export function Hero() {
     },
     { dependencies: [quality], revertOnUpdate: true },
   );
-
-  useEffect(() => {
-    if (!stage.room) setStageTone(worlds[active].tone);
-  }, [active, setStageTone]);
 
   useDrag(pin, quality === "full");
 
@@ -44,10 +40,10 @@ export function Hero() {
   };
 
   return (
-    <section ref={section} id="inicio" className="hero" data-tone="stage" data-stage aria-label="Apresentação">
+    <section ref={section} id="inicio" className="hero" data-bar="" data-stage aria-label="Apresentação">
       <h1 className="sr-only">LeoCell Telecom: smartphones, acessórios e avaliação de usados</h1>
       <div className="slot" data-slot="0" />
-      <div ref={pin} className="pin" data-world={active}>
+      <div ref={pin} className="pin">
         {quality === "lite" &&
           worlds.map((w, i) => (
             <picture key={w.digit} className="still" data-on={i === active}>
@@ -69,11 +65,13 @@ export function Hero() {
               <div className="slide-foot">
                 <p>{w.text}</p>
                 {w.href ? (
-                  <a href={w.href} className="btn">
+                  <a href={w.href} className="btn btn-green">
                     {w.cta}
                   </a>
                 ) : (
-                  <WhatsAppButton message={w.message!}>{w.cta}</WhatsAppButton>
+                  <WhatsAppButton message={w.message!} className="btn-green">
+                    {w.cta}
+                  </WhatsAppButton>
                 )}
               </div>
             </div>

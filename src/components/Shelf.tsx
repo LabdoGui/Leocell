@@ -31,7 +31,7 @@ export function Shelf() {
   );
 
   return (
-    <section ref={root} id="vitrine" className="shelf" data-tone="ink" data-bar="#6fb12a">
+    <section ref={root} id="vitrine" className="shelf" data-bar="#1a1d1b">
       <div className="shelf-head">
         <h2 className="title">
           <span>Da vitrine</span> <span>para a mão.</span>
@@ -60,7 +60,7 @@ export function Shelf() {
         })}
       </ul>
       <div className="shelf-do">
-        <a href="/catalogo" className="btn">
+        <a href="/catalogo" className="btn btn-green">
           Abrir o catálogo
         </a>
         <a href="/catalogo#acessorios" className="btn btn-quiet">

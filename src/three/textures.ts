@@ -66,14 +66,14 @@ export function dialerScreen() {
   const draw = (count: number) => {
     const font = displayFont();
     const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#1a2a0e");
-    sky.addColorStop(0.42, "#0a0d09");
-    sky.addColorStop(1, "#060706");
+    sky.addColorStop(0, "#262b29");
+    sky.addColorStop(0.42, "#0b0d0c");
+    sky.addColorStop(1, "#060707");
     g.fillStyle = sky;
     g.fillRect(0, 0, W, H);
     const glow = g.createRadialGradient(W / 2, 120, 10, W / 2, 120, 520);
-    glow.addColorStop(0, "rgba(151,216,70,.55)");
-    glow.addColorStop(1, "rgba(151,216,70,0)");
+    glow.addColorStop(0, "rgba(170,190,160,.34)");
+    glow.addColorStop(1, "rgba(170,190,160,0)");
     g.fillStyle = glow;
     g.fillRect(0, 0, W, 700);
 
@@ -145,14 +145,14 @@ function mascot(g: CanvasRenderingContext2D, x: number, y: number, height: numbe
 export function flipScreen() {
   const [c, g] = canvas(640, 1420);
   const font = displayFont();
-  g.fillStyle = "#97d846";
+  g.fillStyle = "#eceeec";
   g.fillRect(0, 0, 640, 1420);
   g.fillStyle = "#11130f";
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
   g.font = `800 640px ${font}`;
   ["5", "3", "6"].forEach((d, i) => g.fillText(d, 320 + (i - 1) * 26, 500 + i * 432));
-  g.fillStyle = "#97d846";
+  g.fillStyle = "#eceeec";
   g.beginPath();
   g.roundRect(215, 1380, 210, 9, 5);
   g.fill();
@@ -164,14 +164,14 @@ export function compactScreen() {
   const [c, g] = canvas(640, 1260);
   const font = displayFont();
   const sky = g.createLinearGradient(0, 0, 640, 1260);
-  sky.addColorStop(0, "#20251f");
-  sky.addColorStop(1, "#070907");
+  sky.addColorStop(0, "#343a37");
+  sky.addColorStop(1, "#0b0d0c");
   g.fillStyle = sky;
   g.fillRect(0, 0, 640, 1260);
   const glow = g.createRadialGradient(330, 860, 20, 330, 860, 560);
-  glow.addColorStop(0, "#9be04a");
-  glow.addColorStop(0.45, "rgba(90,150,30,.75)");
-  glow.addColorStop(1, "rgba(60,110,18,0)");
+  glow.addColorStop(0, "#e9ece8");
+  glow.addColorStop(0.45, "rgba(139,146,140,.7)");
+  glow.addColorStop(1, "rgba(74,81,77,0)");
   g.fillStyle = glow;
   g.fillRect(0, 0, 640, 1260);
   g.fillStyle = "#fff";

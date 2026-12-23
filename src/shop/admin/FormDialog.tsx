@@ -47,7 +47,7 @@ export function FormDialog({
           {asking ? (
             <>
               <p role="alert">Sair sem salvar as mudanças?</p>
-              <button type="button" className="btn btn-soft" onClick={onClose}>
+              <button type="button" className="btn" onClick={onClose}>
                 Sair sem salvar
               </button>
               <button type="button" className="btn btn-green" autoFocus onClick={() => setAsking(false)}>

@@ -14,6 +14,7 @@ const make = (l: Look) => ({
   back: new THREE.Color(l.body.back),
   logo: new THREE.Color(l.body.logo),
   cap: new THREE.Color(l.keys.cap),
+  hit: new THREE.Color(l.keys.hit),
   print: new THREE.Color(l.keys.print),
 });
 

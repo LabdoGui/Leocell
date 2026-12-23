@@ -1,0 +1,28 @@
+{
+  // Supabase local para desenvolver e testar: npx supabase start
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "leocell",
+  "api": { "enabled": true, "port": 54321, "schemas": ["public"], "max_rows": 1000 },
+  "db": {
+    "port": 54322,
+    "major_version": 17,
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    // ninguém se cadastra sozinho: a conta nasce com um código de acesso (functions/acesso)
+    "enable_signup": false,
+    "minimum_password_length": 10,
+    "email": { "enabled": true, "enable_confirmations": true }
+  },
+  "functions": {
+    // quem ainda não tem conta precisa chamar; a função confere o código
+    "acesso": { "enabled": true, "verify_jwt": false, "entrypoint": "./functions/acesso/index.ts" }
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "storage": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "analytics": { "enabled": false }
+}

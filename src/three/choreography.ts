@@ -41,9 +41,9 @@ const high = (d: number): Vec3 => [0, -0.082 * d, 0];
 /** Pose do aparelho e da câmera em cada parada: três mundos, "por dentro" (8) e estúdio. */
 export const shots: { wide: Shot[]; tall: Shot[] } = {
   wide: [
-    { pos: [0.95, 0, 0], rot: [0.05, -0.46, 0.1], distance: 8.7, aim: still, keys: { set: 0, reach: 1, size: 1 } },
-    { pos: [0.95, 0.02, 0], rot: [0.12, PI + 0.55, -0.16], distance: 8.4, aim: still, keys: { set: 1, reach: 1, size: 1 } },
-    { pos: [0.95, 0, 0], rot: [-0.16, PI + 0.32, -0.2], distance: 2.45, follow: { at: LENS }, aim: [-0.4, -0.03, 0], calm: 0.25, keys: { set: 2, reach: 1, size: 1 } },
+    { pos: [0.92, 0.12, 0], rot: [0.05, -0.5, 0.1], distance: 8.7, aim: still, keys: { set: 0, reach: 1, size: 1 } },
+    { pos: [1.02, 0.12, 0], rot: [0.12, PI + 0.55, -0.16], distance: 8.7, aim: still, keys: { set: 1, reach: 1, size: 1 } },
+    { pos: [0.95, 0, 0], rot: [-0.16, PI + 0.32, -0.2], distance: 2.45, follow: { at: LENS }, aim: [-0.4, 0.04, 0], calm: 0.25, keys: { set: 2, reach: 1, size: 1 } },
 
     { pos: [0.95, 0, 0], rot: [0.05, -0.5, 0.08], distance: 8.9, aim: still, keys: { set: 3, reach: 1, size: 1 } },
     { pos: [1.2, 0, 0], rot: [0.16, 0.84, -0.06], distance: 9.7, aim: still, gaps: [1.55, 0.6, 0.02, -0.18, -0.34, -0.75, -1.25], calm: 0.6, keys: away },
@@ -57,8 +57,8 @@ export const shots: { wide: Shot[]; tall: Shot[] } = {
     { pos: [1.08, 0.3, 0], rot: [0.05, PI * 2 - 0.5, 0.07], distance: 10.4, aim: still, keys: { set: 3, reach: 1.08, size: 1.05 } },
   ],
   tall: [
-    { pos: [0, 1.2, 0], rot: [0.05, -0.42, 0.09], distance: 15, aim: still, keys: { set: 0, reach: 1, size: 1 } },
-    { pos: [0, 1.2, 0], rot: [0.12, PI + 0.52, -0.15], distance: 14.8, aim: still, keys: { set: 1, reach: 1, size: 1 } },
+    { pos: [0, 1.05, 0], rot: [0.05, -0.44, 0.1], distance: 13.8, aim: still, keys: { set: 0, reach: 1, size: 1 } },
+    { pos: [0, 1.05, 0], rot: [0.12, PI + 0.52, -0.15], distance: 13.8, aim: still, keys: { set: 1, reach: 1, size: 1 } },
     { pos: [0, 1.2, 0], rot: [-0.16, PI + 0.32, -0.16], distance: 4.9, follow: { at: LENS }, aim: [0.05, -0.34, 0], calm: 0.25, keys: { set: 2, reach: 1, size: 1 } },
 
     { pos: [0, 1.2, 0], rot: [0.05, -0.46, 0.08], distance: 15, aim: still, keys: { set: 3, reach: 1, size: 0.95 } },

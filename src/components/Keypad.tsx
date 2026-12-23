@@ -91,7 +91,7 @@ export function Keypad() {
   );
 
   return (
-    <section ref={root} id="teclado" className="keypad" data-tone="paper" data-bar="#0c0f0b">
+    <section ref={root} id="teclado" className="keypad" data-bar="#0e100f">
       <div className="keypad-side">
         <h2 className="title">
           <span>Disque o que</span> <span>você precisa.</span>

@@ -3,12 +3,14 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { stage } from "@/lib/stage";
+import type { Look } from "@/lib/worlds";
 import { frameOf, INSIDE, mix, type Shot } from "./choreography";
 import { paintOf } from "./paint";
 import { pebble } from "./pebble";
 import type { Aim } from "./Phone";
 import { keyPrint } from "./textures";
 
+const INK = new THREE.Color("#11130f");
 const DIGITS = ["5", "3", "6", "1", "2", "4", "7", "8", "9"];
 /** x, y, z, escala, rotação x, y, z. Slot 0 é a tecla-título do mundo. */
 type Slot = [number, number, number, number, number, number, number];
@@ -29,16 +31,16 @@ const wide: Slot[][] = [
     [-0.98, -0.82, 0.95, 1.5, -0.2, 0.44, -0.24],
     [1.28, 0.72, 0.35, 1.1, 0.42, -0.5, 0.36],
     [-1.45, 0.98, -0.6, 1.05, 0.3, 0.6, 0.4],
-    [1.12, -1.12, 0.65, 0.9, -0.55, -0.42, -0.4],
+    [1.12, -0.92, 0.65, 0.9, -0.55, -0.42, -0.4],
     [1.7, -0.3, -0.7, 0.8, 0.2, -0.9, 0.7],
     [-1.45, 0.3, -0.6, 0.7, 0.7, 0.3, -0.5],
     [0.55, 1.62, -1.1, 0.8, 0.9, -0.2, 0.2],
     [2.2, 1.4, -1.8, 0.95, -0.2, -0.5, -0.8],
-    [0.3, -1.7, -1, 0.75, 1, 0.3, -0.6],
+    [1.5, 0.32, -1.7, 0.75, 1, 0.3, -0.6],
   ],
   // mundo 6: coordenadas relativas à lente, com a câmera colada nela
   [
-    [0.3, -0.36, 0.2, 0.42, -0.25, -0.42, 0.24],
+    [0.33, -0.23, 0.2, 0.42, -0.25, -0.42, 0.24],
     [-0.24, -0.35, 0.1, 0.2, -0.5, 0.3, -0.3],
     [-0.76, 0.22, -0.3, 0.36, 0.4, 0.6, 0.4],
     [-0.6, 0.2, 0.05, 0.2, 0.4, 0.5, -0.4],
@@ -79,7 +81,7 @@ const order = [
 export function Keys({ aim }: { aim: React.RefObject<Aim> }) {
   const refs = useRef<(THREE.Group | null)[]>([]);
   const geo = useMemo(() => pebble({ w: 0.62, h: 0.42, r: 0.17, d: 0.19, bevel: 0.06, dome: 0.022, corner: 14 }), []);
-  const cap = useMemo(() => new THREE.MeshPhysicalMaterial({ roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.22 }), []);
+  const caps = useMemo(() => DIGITS.map(() => new THREE.MeshPhysicalMaterial({ roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.22 })), []);
   const prints = useMemo(() => DIGITS.map((d) => new THREE.MeshBasicMaterial({ map: keyPrint(d), transparent: true, toneMapped: false })), []);
 
   useFrame((state) => {
@@ -90,8 +92,10 @@ export function Keys({ aim }: { aim: React.RefObject<Aim> }) {
     // no estúdio não há troca de pose, mas a troca de cor também sacode as teclas
     const stir = f.free ? Math.sin(Math.PI * f.wipe) * 0.35 : k;
 
-    cap.color.lerpColors(paintOf(f.lookA).cap, paintOf(f.lookB).cap, f.free ? f.wipe : e);
-    const print = paintOf((f.free ? f.wipe : f.t) < 0.5 ? f.lookA : f.lookB).print;
+    // a tecla-título de cada ambiente é a única verde, com o número sempre escuro
+    const tint = f.free ? f.wipe : e;
+    const late = (f.free ? f.wipe : f.t) >= 0.5;
+    const hue = (look: Look, { keys }: Shot, i: number) => paintOf(look)[order[keys.set][i] ? "cap" : "hit"];
 
     // centro do arranjo: o aparelho ou, no close, a lente
     const origin = (s: Shot, v: THREE.Vector3) => (s.keys.set === 2 ? [v.x, v.y, v.z] : s.pos);
@@ -128,7 +132,9 @@ export function Keys({ aim }: { aim: React.RefObject<Aim> }) {
       );
       // no close, só o aparelho interessa
       g.scale.setScalar(Math.max(0.0001, v[3] * inn * (f.free ? 1 - stage.zoom : 1)));
-      prints[i].color.copy(print);
+      caps[i].color.lerpColors(hue(f.lookA, f.a, i), hue(f.lookB, f.b, i), tint);
+      const [look, shot] = late ? [f.lookB, f.b] : [f.lookA, f.a];
+      prints[i].color.copy(order[shot.keys.set][i] ? paintOf(look).print : INK);
     });
   });
 
@@ -136,7 +142,7 @@ export function Keys({ aim }: { aim: React.RefObject<Aim> }) {
     <>
       {DIGITS.map((d, i) => (
         <group key={d} ref={(g) => void (refs.current[i] = g)}>
-          <mesh geometry={geo} material={cap} />
+          <mesh geometry={geo} material={caps[i]} />
           <mesh position-z={0.095 + 0.0235} material={prints[i]}>
             <planeGeometry args={[0.5, 0.3125]} />
           </mesh>

@@ -21,7 +21,7 @@ export function Closing() {
   );
 
   return (
-    <footer ref={root} id="loja" className="closing" data-tone="paper" data-bar="#000">
+    <footer ref={root} id="loja" className="closing" data-bar="#000">
       <div className="closing-top">
         <div className="closing-mascot">
           <Mascot />

@@ -7,51 +7,39 @@ html[data-modal] {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  color: var(--fg);
+  --well: #131615;
+  color: var(--color-paper);
   background: var(--b);
-  transition: color 0.4s;
 }
 
-/* ---------- ambientes: cada marca tem o seu ---------- */
+/* ---------- ambientes: a mesma sala de grafite, com a luz de cada marca ---------- */
 [data-look] {
-  --fg: #11130f;
-  --a: #97d846;
-  --b: #66a724;
-  --board: linear-gradient(#3f6f13, #2c5009 45%, #234207);
-  --edge: #8fce47;
+  --a: #4a514d;
+  --b: #0f1110;
+  --board: linear-gradient(#aab1ad, #6f7672 45%, #4a514d);
 }
 [data-look="apple"] {
-  --a: #ffffff;
-  --b: #d3d9d0;
-  --board: linear-gradient(#aab2a5, #8b9486 45%, #7b8476);
-  --edge: #fff;
+  --a: #69706c;
+  --b: #1a1d1b;
+  --board: linear-gradient(#e9ece8, #aeb4af 45%, #7f8680);
 }
 [data-look="samsung"] {
-  --fg: #f7f9f4;
-  --a: #454b48;
-  --b: #131615;
-  --board: linear-gradient(#0b0d0c, #000);
-  --edge: #6c746f;
+  --a: #2f3532;
+  --b: #060707;
 }
 [data-look="motorola"] {
-  --fg: #f7f9f4;
-  --a: #2f7010;
-  --b: #081a02;
-  --board: linear-gradient(#061201, #020700);
-  --edge: #5da32a;
+  --a: #435046;
+  --b: #0a0e0b;
+  --board: linear-gradient(#a3b0a5, #67746a 45%, #435046);
 }
 [data-look="xiaomi"] {
-  --fg: #f7f9f4;
-  --a: #24291f;
-  --b: #050604;
-  --board: linear-gradient(#97d846, #6cad28);
-  --edge: #d6ff9c;
+  --a: #262a28;
+  --b: #000;
+  --board: linear-gradient(#7f8680, #4a514d 45%, #2f3532);
 }
 [data-look="acessorios"] {
-  --a: #e7ece3;
-  --b: #a4ada0;
-  --board: linear-gradient(#5f675c, #454c42);
-  --edge: #fff;
+  --a: #59605c;
+  --b: #171a18;
 }
 .wash,
 .sheet-stage {
@@ -134,15 +122,15 @@ html[data-modal] {
   padding: 0 18px;
   font: inherit;
   font-size: 1.0625rem;
-  color: #11130f;
-  color-scheme: light;
-  background: #f7f9f4;
+  color: inherit;
+  color-scheme: dark;
+  background: var(--well);
   border-radius: 18px;
-  box-shadow: inset 0 3px 0 #c9d0c4;
+  box-shadow: inset 0 0 0 1.5px #7b837e;
 }
 .search input::placeholder,
 .field input::placeholder {
-  color: #5d6659;
+  color: #b4bab5;
 }
 .demo {
   max-width: 76ch;
@@ -168,11 +156,10 @@ html[data-modal] {
   padding: 0 1.1em 3px;
   border-radius: 17px;
   font-weight: 550;
-  color: #11130f;
-  background: #f7f9f4;
+  background: var(--key);
   box-shadow:
-    inset 0 -4px 0 #bcc4b6,
-    0 8px 14px -10px #0009;
+    inset 0 -4px 0 var(--key-lip),
+    inset 0 1px 0 var(--key-top);
   cursor: pointer;
   transition:
     translate 0.14s,
@@ -188,20 +175,12 @@ html[data-modal] {
 .tab:hover,
 .chip:hover > span,
 .pick:hover > span {
-  background: #fff;
+  background: var(--key-up);
 }
 .tab:is([aria-pressed="true"], [aria-current="page"]),
 .chip input:checked + span,
 .pick input:checked + span {
   translate: 0 2px;
-  color: #f7f9f4;
-  background: #11130f;
-  box-shadow:
-    inset 0 -2px 0 #000,
-    inset 0 1px 0 #ffffff26;
-}
-:is([data-look="samsung"], [data-look="motorola"], [data-look="xiaomi"], .sheet-body, .appraise)
-  :is(.tab[aria-pressed="true"], .chip input:checked + span, .pick input:checked + span) {
   color: #11130f;
   background: #97d846;
   box-shadow:
@@ -221,7 +200,7 @@ html[data-modal] {
 }
 .chip input:focus-visible + span,
 .pick input:focus-visible + span {
-  outline: 3px solid var(--fg, currentColor);
+  outline: 3px solid currentColor;
   outline-offset: 3px;
 }
 .shop legend {
@@ -347,8 +326,8 @@ html[data-modal] {
   margin: 0 -18px 16px;
   overflow: clip;
   overflow-clip-margin: 24px;
-  border-bottom: 15px solid;
-  border-image: var(--board) 1;
+  border-bottom: 15px solid transparent;
+  background: var(--board) bottom / 100% 15px no-repeat border-box;
   box-shadow: 0 22px 24px -20px #000a;
 }
 .stand .device {
@@ -402,15 +381,14 @@ html[data-modal] {
   width: 11px;
   height: 11px;
   border-radius: 4px;
-  background: #3f8a00;
-  box-shadow: 0 0 0 1.5px #fff;
+  background: #97d846;
 }
 .stock[data-n="1"]::before {
-  background: linear-gradient(90deg, #3f8a00 50%, #fff 0);
+  background: linear-gradient(90deg, #97d846 50%, #6f7672 0);
 }
 .stock[data-n="0"]::before {
-  background: #fff;
-  box-shadow: 0 0 0 1.5px currentColor;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 .deal {
   justify-self: start;
@@ -447,7 +425,7 @@ html[data-modal] {
   height: 0.9em;
   margin: 10px 14px 0;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--fg) 16%, transparent);
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .rack-wait i + i {
   width: 40%;
@@ -457,7 +435,7 @@ html[data-modal] {
   width: calc(var(--u) * 3.1);
   height: calc(var(--u) * 6.5);
   border-radius: calc(var(--u) * 0.55);
-  background: color-mix(in srgb, var(--fg) 16%, transparent);
+  background: color-mix(in srgb, currentColor 16%, transparent);
   animation: wait 1.4s ease-in-out infinite alternate;
 }
 @keyframes wait {
@@ -517,26 +495,30 @@ html[data-modal] {
   fill: #f7f9f4;
 }
 .art .b {
-  fill: #6b7466;
+  fill: #7f8680;
 }
 .art .c {
   fill: #11130f;
+  stroke: #ffffff66;
+  stroke-width: 1.5;
 }
 .art .d {
-  fill: #74b62c;
+  fill: #7cc02f;
+}
+.art .g {
+  fill: #aeb4af;
 }
 .art .e {
   fill: none;
-  stroke: #6b7466;
+  stroke: #7f8680;
   stroke-width: 4;
   stroke-linecap: round;
 }
 .art .thick {
-  stroke: #11130f;
   stroke-width: 9;
 }
 .art .cord {
-  stroke: #11130f;
+  stroke: #c5cac6;
   stroke-width: 8;
 }
 .art .glass {
@@ -566,7 +548,8 @@ html[data-modal] {
   gap: 14px 28px;
   padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
   color: #f7f9f4;
-  background: #11130f;
+  background: #262b29;
+  box-shadow: 0 -1px 0 var(--key-top);
   translate: 0 110%;
   transition: translate 0.45s var(--ease-out-expo);
 }
@@ -606,7 +589,7 @@ html[data-modal] {
   overflow: auto;
   overscroll-behavior: contain;
   color: #f7f9f4;
-  background: #11130f;
+  background: #161918;
 }
 .sheet[open] {
   display: grid;
@@ -647,7 +630,7 @@ html[data-modal] {
   padding: clamp(28px, 5vh, 56px) clamp(20px, 3.4vw, 52px) 48px;
 }
 .sheet-kind {
-  color: #c4cdbd;
+  color: #c3c9c5;
 }
 .sheet h2 {
   margin-top: -22px;
@@ -669,7 +652,7 @@ html[data-modal] {
 }
 .spec dt {
   font-size: 0.9375rem;
-  color: #c4cdbd;
+  color: #c3c9c5;
 }
 .spec dd {
   font-size: 1.1875rem;
@@ -691,22 +674,11 @@ html[data-modal] {
   align-self: center;
   font-size: 1.0625rem;
 }
-.sheet .stock::before {
-  background: #97d846;
-  box-shadow: none;
-}
-.sheet .stock[data-n="1"]::before {
-  background: linear-gradient(90deg, #97d846 50%, #59614f 0);
-}
-.sheet .stock[data-n="0"]::before {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-}
 .fine-note {
   max-width: 62ch;
   font-size: 0.9375rem;
   line-height: 1.45;
-  color: #c4cdbd;
+  color: #c3c9c5;
   text-wrap: pretty;
 }
 .buy + .fine-note {
@@ -722,7 +694,7 @@ html[data-modal] {
   gap: 12px;
   padding: 24px;
   border-radius: 28px;
-  background: #22261f;
+  background: #262b29;
 }
 .plan-in {
   display: grid;
@@ -762,14 +734,6 @@ html[data-modal] {
 .sheet-do .btn-green {
   flex: 1 1 220px;
 }
-.btn-soft {
-  color: #11130f;
-  background: #f7f9f4;
-  box-shadow: inset 0 -5px 0 #bcc4b6;
-}
-.btn-soft:hover {
-  background: #fff;
-}
 .btn:disabled {
   opacity: 0.45;
   cursor: default;
@@ -791,12 +755,12 @@ html[data-modal] {
   font-size: 0.9375rem;
   line-height: 1.3;
   border-radius: 22px;
-  background: #22261f;
+  background: #262b29;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 .also button:hover {
-  background: #30362b;
+  background: #343a37;
 }
 .also .art {
   height: 74px;
@@ -834,10 +798,10 @@ html[data-modal] {
   padding: 0 1.1em 3px;
   border-radius: 16px;
   font-weight: 550;
-  color: #11130f;
-  background: #f7f9f4;
+  background: var(--key);
   box-shadow:
-    inset 0 -4px 0 #bcc4b6,
+    inset 0 -4px 0 var(--key-lip),
+    inset 0 1px 0 var(--key-top),
     0 8px 18px -8px #000;
   cursor: pointer;
 }
@@ -854,7 +818,7 @@ html[data-modal] {
   overflow: auto;
   overscroll-behavior: contain;
   color: #f7f9f4;
-  background: #11130f;
+  background: #161918;
 }
 .versus[open] {
   animation: climb 0.6s var(--ease-out-expo);
@@ -885,8 +849,8 @@ html[data-modal] {
   width: clamp(100px, 15vw, 190px);
   text-align: left;
   font-weight: 400;
-  color: #c4cdbd;
-  background: #11130f;
+  color: #c3c9c5;
+  background: #161918;
 }
 .versus thead th {
   padding: 0 8px 14px;
@@ -899,7 +863,7 @@ html[data-modal] {
   align-items: flex-end;
   height: calc(var(--u) * 7 + 6px);
   margin: 0 -8px 14px;
-  border-bottom: 10px solid #2c3128;
+  border-bottom: 10px solid #59605c;
 }
 .versus-stand .device {
   animation: rise 0.6s var(--ease-out-expo);
@@ -919,8 +883,7 @@ html[data-modal] {
   text-align: left;
   font-weight: 550;
   line-height: 1.15;
-  color: #11130f;
-  background: #f7f9f4;
+  background: var(--key);
   border-radius: 15px;
 }
 .swap > span::after {
@@ -953,14 +916,14 @@ html[data-modal] {
   font: inherit;
   font-weight: 550;
   text-overflow: ellipsis;
-  color: #11130f;
-  color-scheme: light;
-  background: #f7f9f4;
+  color: inherit;
+  color-scheme: dark;
+  background: var(--key);
   border-radius: 15px;
 }
 .versus tbody :is(th, td) {
   padding: 12px 8px;
-  border-top: 1px solid #ffffff2e;
+  border-top: 1px solid var(--rule);
   vertical-align: baseline;
 }
 .versus tbody td {
@@ -973,7 +936,7 @@ html[data-modal] {
 .versus small {
   display: block;
   font-size: 0.9375rem;
-  color: #c4cdbd;
+  color: #c3c9c5;
 }
 .versus-price {
   font-size: clamp(1.1875rem, 2vw, 1.625rem);
@@ -1065,7 +1028,7 @@ html[data-modal] {
   font-weight: 550;
   text-align: left;
   text-decoration: underline;
-  text-decoration-color: #11130f59;
+  text-decoration-color: #ffffff73;
   text-underline-offset: 4px;
   cursor: pointer;
 }
@@ -1089,10 +1052,10 @@ html[data-modal] {
   padding: 13px 20px 15px;
   border-radius: 18px;
   font-weight: 550;
-  color: #f7f9f4;
-  background: #11130f;
+  color: #11130f;
+  background: #f7f9f4;
   box-shadow:
-    inset 0 -4px 0 #000,
+    inset 0 -4px 0 #bcc4b6,
     0 14px 30px -12px #000c;
   translate: -50% 200%;
   visibility: hidden;
@@ -1105,7 +1068,6 @@ html[data-modal] {
   visibility: visible;
 }
 .toast[data-bad] {
-  color: #11130f;
   background: #ffd9a8;
   box-shadow:
     inset 0 -4px 0 #d99a4c,
@@ -1145,8 +1107,8 @@ html[data-modal] {
 .box {
   padding: clamp(20px, 2.4vw, 34px);
   border-radius: 30px;
-  background: #f7f9f466;
-  box-shadow: inset 0 0 0 1px #ffffff8c;
+  background: #ffffff0f;
+  box-shadow: inset 0 0 0 1px var(--key-top);
 }
 .box h2 {
   font-size: 1.5rem;
@@ -1210,7 +1172,7 @@ html[data-modal] {
 }
 .records {
   margin-top: 28px;
-  border-top: 1px solid #11130f33;
+  border-top: 1px solid var(--rule);
 }
 .records li {
   display: flex;
@@ -1219,7 +1181,7 @@ html[data-modal] {
   justify-content: space-between;
   gap: 4px 28px;
   padding: 14px 0;
-  border-bottom: 1px solid #11130f33;
+  border-bottom: 1px solid var(--rule);
 }
 .records b {
   font-size: 1.125rem;
@@ -1251,7 +1213,7 @@ html[data-modal] {
   justify-content: space-between;
   gap: 16px;
   min-height: 52px;
-  border-bottom: 1px solid #11130f33;
+  border-bottom: 1px solid var(--rule);
 }
 .team span {
   overflow-wrap: anywhere;
@@ -1269,8 +1231,7 @@ html[data-modal] {
   gap: 12px;
   padding: 20px;
   border-radius: 22px;
-  color: #f7f9f4;
-  background: #11130f;
+  background: #0b0d0c;
 }
 .code > b {
   font-size: 1.625rem;
@@ -1300,7 +1261,7 @@ html[data-modal] {
   white-space: nowrap;
 }
 .ranking tr:hover {
-  background: #f7f9f466;
+  background: #ffffff14;
 }
 .ranking td:last-child {
   width: 1%;
@@ -1318,7 +1279,7 @@ html[data-modal] {
   margin-right: 10px;
   vertical-align: -4px;
   border-radius: 0 5px 5px 0;
-  background: #2f6a08;
+  background: var(--color-leo);
 }
 
 /* ficha do produto, garantia: janelas com formulário */
@@ -1331,7 +1292,7 @@ html[data-modal] {
 .editor h2 {
   margin-top: 0;
 }
-.editor .btn-soft {
+.editor .sheet-body > .btn {
   justify-self: start;
 }
 .editor .text-btn {
@@ -1347,14 +1308,14 @@ html[data-modal] {
   gap: 14px;
   align-items: end;
   padding-bottom: 14px;
-  border-bottom: 1px solid #ffffff2e;
+  border-bottom: 1px solid var(--rule);
 }
 .line > p {
   align-self: center;
 }
 .line > p small {
   display: block;
-  color: #c4cdbd;
+  color: #c3c9c5;
 }
 .editor-do {
   position: sticky;
@@ -1365,7 +1326,7 @@ html[data-modal] {
   gap: 12px;
   margin: 0 calc(clamp(20px, 3.4vw, 52px) * -1) -48px;
   padding: 14px clamp(20px, 3.4vw, 52px) max(18px, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, #11130f 14px);
+  background: linear-gradient(transparent, #161918 14px);
 }
 .editor-do p {
   flex-basis: 100%;
@@ -1399,7 +1360,7 @@ html[data-modal] {
 .sheet-table :is(th, td) {
   padding: 7px 12px 7px 0;
   text-align: left;
-  border-bottom: 1px solid #11130f33;
+  border-bottom: 1px solid var(--rule);
 }
 .sheet-table tbody th {
   font-weight: 550;
@@ -1415,9 +1376,9 @@ html[data-modal] {
   font: inherit;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  background: #f7f9f4;
+  background: var(--well);
   border-radius: 14px;
-  box-shadow: inset 0 2px 0 #c9d0c4;
+  box-shadow: inset 0 0 0 1.5px #7b837e;
 }
 .step {
   display: flex;
@@ -1433,8 +1394,10 @@ html[data-modal] {
   font-size: 1.375rem;
   line-height: 1;
   border-radius: 14px;
-  background: #f7f9f4;
-  box-shadow: inset 0 -4px 0 #bcc4b6;
+  background: var(--key);
+  box-shadow:
+    inset 0 -4px 0 var(--key-lip),
+    inset 0 1px 0 var(--key-top);
   cursor: pointer;
 }
 .step button:disabled {
@@ -1448,7 +1411,7 @@ html[data-modal] {
   cursor: pointer;
   background:
     radial-gradient(circle, #f7f9f4 60%, transparent 62%) 5px 50% / 24px 24px no-repeat,
-    #6b7466;
+    #6f7672;
   background-clip: border-box;
   transition:
     background-position 0.2s,
@@ -1458,7 +1421,7 @@ html[data-modal] {
   background-position:
     29px 50%,
     0 0;
-  background-color: #2f6a08;
+  background-color: #5f9d20;
 }
 .labels {
   display: none;
@@ -1647,7 +1610,7 @@ html[data-modal] {
   }
   .versus tbody tr {
     padding-block: 8px;
-    border-top: 1px solid #ffffff2e;
+    border-top: 1px solid var(--rule);
   }
   .versus tbody :is(th, td) {
     padding: 2px 4px 2px 12px;
@@ -1688,7 +1651,7 @@ html[data-modal] {
     align-items: center;
     gap: 8px;
     padding: 12px 0;
-    border-bottom: 1px solid #11130f33;
+    border-bottom: 1px solid var(--rule);
   }
   .sheet-table :is(th, td) {
     padding: 0;
@@ -1741,6 +1704,9 @@ html[data-modal] {
 @media print {
   @page {
     margin: 10mm;
+  }
+  :root {
+    color-scheme: light;
   }
   html,
   body,

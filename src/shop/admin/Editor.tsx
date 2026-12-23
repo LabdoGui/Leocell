@@ -275,7 +275,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
           </div>
         ))}
         {phone && (
-          <button type="button" className="btn btn-soft" onClick={() => (setDirty(true), setLines((l) => [...l, line()]))}>
+          <button type="button" className="btn" onClick={() => (setDirty(true), setLines((l) => [...l, line()]))}>
             Somar uma versão
           </button>
         )}

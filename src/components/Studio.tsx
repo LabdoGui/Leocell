@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { finishes, models } from "@/lib/models";
 import { stage, touch } from "@/lib/stage";
-import { scrollToY, useDrag } from "@/lib/useDrag";
+import { useDrag } from "@/lib/useDrag";
 import { useExperience } from "./Experience";
 import { WhatsAppButton } from "./WhatsAppButton";
 
@@ -12,9 +12,6 @@ const TURN = Math.PI * 2;
 const POSE = -0.5;
 const FLIP = 1;
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Outras partes da página pedem um formato por aqui. */
-export const showModel = (i: number) => dispatchEvent(new CustomEvent("leocell:formato", { detail: i }));
 
 /** Estúdio 360°: três formatos, quatro acabamentos, giro livre. */
 export function Studio() {
@@ -96,14 +93,6 @@ export function Studio() {
   // a cor escolhida para o formato à mostra manda no ambiente
   useEffect(() => paint(finish), [finish, paint]);
 
-  useEffect(() => {
-    const go = (e: Event) => {
-      pickModel((e as CustomEvent<number>).detail);
-      scrollToY(section.current!.offsetTop + 2);
-    };
-    addEventListener("leocell:formato", go);
-    return () => removeEventListener("leocell:formato", go);
-  }, [pickModel]);
 
   useDrag(pin, full, true);
 

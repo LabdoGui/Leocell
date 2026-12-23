@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Logo, Mascot } from "@/brand/Logo";
 import { site } from "@/lib/site";
 import { useExperience } from "./Experience";
+import { StoreInfo } from "./StoreInfo";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 export function Closing() {
@@ -19,13 +20,6 @@ export function Closing() {
     { scope: root },
   );
 
-  const info: [string, string | null][] = [
-    ["Endereço", site.address],
-    ["Horário", site.hours],
-    ["WhatsApp", site.whatsapp],
-    ["Instagram", site.instagram],
-  ];
-
   return (
     <footer ref={root} id="loja" className="closing" data-tone="paper" data-bar="#000">
       <div className="closing-top">
@@ -36,14 +30,7 @@ export function Closing() {
           <h2 className="title">
             <span>Passe na loja</span> <span>ou chame agora.</span>
           </h2>
-          <dl>
-            {info.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd data-empty={!v}>{v ?? "a confirmar"}</dd>
-              </div>
-            ))}
-          </dl>
+          <StoreInfo />
           <WhatsAppButton message="Olá, LeoCell! Vim pelo site." className="btn-green">
             Chamar no WhatsApp
           </WhatsAppButton>
@@ -57,7 +44,9 @@ export function Closing() {
         <button type="button" onClick={() => setQuality(quality === "lite" ? "full" : "lite", true)}>
           {quality === "lite" ? "Usar a versão 3D" : "Usar a versão leve"}
         </button>
-        <p>{site.name}</p>
+        <p>
+          {site.name} <a href="/gerenciar">Área da loja</a>
+        </p>
       </div>
     </footer>
   );

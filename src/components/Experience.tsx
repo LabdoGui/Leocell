@@ -18,7 +18,6 @@ type Experience = {
   stageTone: Tone;
   setStageTone: (t: Tone) => void;
   replayIntro: () => void;
-  notify: (text: string) => void;
 };
 
 const Ctx = createContext<Experience>(null!);
@@ -29,7 +28,6 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const [sceneReady, setReady] = useState(false);
   const [stageTone, setStageTone] = useState<Tone>("ink");
   const [run, setRun] = useState(0);
-  const [toast, setToast] = useState("");
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -39,12 +37,6 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (quality) document.documentElement.dataset.quality = quality;
   }, [quality]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(""), 6000);
-    return () => clearTimeout(t);
-  }, [toast]);
 
   const setQuality = useCallback((q: Quality, remember = false) => {
     if (remember) saveChoice(q);
@@ -58,7 +50,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const value = useMemo(
-    () => ({ quality, setQuality, sceneReady, markReady, stageTone, setStageTone, replayIntro, notify: setToast }),
+    () => ({ quality, setQuality, sceneReady, markReady, stageTone, setStageTone, replayIntro }),
     [quality, setQuality, sceneReady, markReady, stageTone, replayIntro],
   );
 
@@ -66,9 +58,6 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     <Ctx.Provider value={value}>
       {children}
       <Intro key={run} />
-      <div className="toast" role="status" data-open={!!toast}>
-        {toast}
-      </div>
     </Ctx.Provider>
   );
 }

@@ -10,10 +10,14 @@ export function Header() {
 
   // a cor do cabeçalho segue a seção que passa por baixo dele
   useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      const { tone, bar } = (e.target as HTMLElement).dataset;
-      if (e.isIntersecting) setTone({ tone: tone!, bar });
-    }), { rootMargin: "-36px 0px -96% 0px" });
+    const io = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          const { tone, bar } = (e.target as HTMLElement).dataset;
+          if (e.isIntersecting) setTone({ tone: tone!, bar });
+        }),
+      { rootMargin: "-36px 0px -96% 0px" },
+    );
     document.querySelectorAll("[data-tone]").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
@@ -27,7 +31,9 @@ export function Header() {
         <a href="#teclado">Serviços</a>
         <a href="#por-dentro">Por dentro</a>
         <a href="#estudio">Estúdio</a>
-        <a href="#vitrine">Vitrine</a>
+        <a href="/catalogo" className="keep">
+          Catálogo
+        </a>
         <a href="#loja">Loja</a>
       </nav>
       <WhatsAppButton message="Olá, LeoCell! Vim pelo site." className="btn-quiet">

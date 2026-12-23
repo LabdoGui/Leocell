@@ -4,14 +4,46 @@ import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
 import { WhatsAppButton } from "./WhatsAppButton";
 
-const services = [
-  { name: "Smartphones", text: "Diga a marca, o armazenamento e quanto pretende gastar. A loja responde com o que tem.", ask: "Quero ver os smartphones disponíveis." },
-  { name: "Acessórios", text: "Capa, película, carregador, fone. Informe o modelo do seu aparelho para acertar o encaixe.", ask: "Procuro um acessório para o meu aparelho." },
-  { name: "Comparar", text: "Em dúvida entre dois aparelhos? Mande os dois nomes e veja as diferenças que importam.", ask: "Estou em dúvida entre dois aparelhos. Podem me ajudar a comparar?" },
-  { name: "Parcelar", text: "Peça uma simulação com a entrada e o número de parcelas que cabem no seu mês.", ask: "Quero simular o parcelamento de um aparelho." },
-  { name: "Avaliar usado", text: "Conte o modelo, o armazenamento e o estado do seu celular para começar a avaliação.", ask: "Quero avaliar meu celular usado." },
+type Service = { name: string; text: string; ask: string; page?: [href: string, label: string] };
+
+const services: Service[] = [
+  {
+    name: "Smartphones",
+    text: "Filtre por marca, preço e armazenamento. Ou diga o que procura e a loja responde.",
+    ask: "Quero ver os smartphones disponíveis.",
+    page: ["/catalogo", "Ver aparelhos"],
+  },
+  {
+    name: "Acessórios",
+    text: "Capa, película, carregador, fone. Informe o modelo do seu aparelho para acertar o encaixe.",
+    ask: "Procuro um acessório para o meu aparelho.",
+    page: ["/catalogo#acessorios", "Ver acessórios"],
+  },
+  {
+    name: "Comparar",
+    text: "Em dúvida entre dois ou três aparelhos? Coloque lado a lado e veja o que muda.",
+    ask: "Estou em dúvida entre dois aparelhos. Podem me ajudar a comparar?",
+    page: ["/catalogo", "Escolher para comparar"],
+  },
+  {
+    name: "Parcelar",
+    text: "Abra a ficha de um aparelho e teste a entrada e o número de parcelas que cabem no seu mês.",
+    ask: "Quero simular o parcelamento de um aparelho.",
+    page: ["/catalogo", "Simular num aparelho"],
+  },
+  {
+    name: "Avaliar usado",
+    text: "Conte o modelo, o armazenamento e o estado do seu celular para começar a avaliação.",
+    ask: "Quero avaliar meu celular usado.",
+    page: ["/avaliar", "Avaliar agora"],
+  },
   { name: "Garantia", text: "Tenha o comprovante em mãos e explique o que aconteceu com o aparelho.", ask: "Preciso de ajuda com a garantia do meu aparelho." },
-  { name: "Estoque", text: "Antes de sair de casa, confirme se o aparelho que você quer está na loja.", ask: "Quero confirmar se um aparelho está em estoque." },
+  {
+    name: "Estoque",
+    text: "Antes de sair de casa, confirme se o aparelho que você quer está na loja.",
+    ask: "Quero confirmar se um aparelho está em estoque.",
+    page: ["/catalogo", "Ver estoque"],
+  },
   { name: "Visitar a loja", text: "Veja o aparelho de perto, teste e tire dúvidas no balcão.", ask: "Quero visitar a loja." },
   { name: "Falar agora", text: "Uma pessoa da loja atende pelo WhatsApp.", ask: "Quero falar com um atendente." },
 ];
@@ -67,9 +99,16 @@ export function Keypad() {
             <p className="display-text">{s.text}</p>
           </div>
         </div>
-        <WhatsAppButton message={`Olá, LeoCell! ${s.ask}`} className="btn-green">
-          Perguntar no WhatsApp
-        </WhatsAppButton>
+        <div className="keypad-do">
+          {s.page && (
+            <a href={s.page[0]} className="btn btn-green">
+              {s.page[1]}
+            </a>
+          )}
+          <WhatsAppButton message={`Olá, LeoCell! ${s.ask}`} className={s.page ? "btn-quiet" : "btn-green"}>
+            Perguntar no WhatsApp
+          </WhatsAppButton>
+        </div>
       </div>
       <div className="pad" role="group" aria-label="Serviços da loja">
         {services.map((v, i) => (

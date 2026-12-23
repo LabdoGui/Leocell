@@ -9,7 +9,6 @@ import { stage } from "@/lib/stage";
 import { scrollToY, useDrag } from "@/lib/useDrag";
 import { HOLDS, readWorld, seek, track, worlds } from "@/lib/worlds";
 import { useExperience } from "./Experience";
-import { WhatsAppButton } from "./WhatsAppButton";
 
 /** Vista explodida: o scroll abre o aparelho, passeia por seis partes e o fecha. */
 export function Inside() {
@@ -108,9 +107,9 @@ export function Inside() {
                 </li>
               ))}
             </ol>
-            <WhatsAppButton message="Olá, LeoCell! Quero avaliar meu celular usado." className="btn-green">
+            <a href="/avaliar" className="btn btn-green">
               Avaliar meu aparelho
-            </WhatsAppButton>
+            </a>
             <p className="fine">Aparelho e peças ilustrativos.</p>
           </div>
         </div>

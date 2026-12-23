@@ -68,26 +68,32 @@ export function Hero() {
               </h2>
               <div className="slide-foot">
                 <p>{w.text}</p>
-                <WhatsAppButton message={w.message}>{w.cta}</WhatsAppButton>
+                {w.href ? (
+                  <a href={w.href} className="btn">
+                    {w.cta}
+                  </a>
+                ) : (
+                  <WhatsAppButton message={w.message!}>{w.cta}</WhatsAppButton>
+                )}
               </div>
             </div>
           ))}
 
-        <nav className="dial" aria-label="Disque LEO">
-          {worlds.map((w, i) => (
-            <button key={w.digit} type="button" onClick={() => goTo(i)} aria-current={i === active || undefined} aria-label={`Tecla ${w.digit}: ${w.name}`}>
-              <b>{w.digit}</b>
-              <span aria-hidden>
-                {w.letters.split("").map((l, j) => (
-                  <i key={l} data-hit={j === w.hit}>
-                    {l}
-                  </i>
-                ))}
-              </span>
-            </button>
-          ))}
-        </nav>
-        {quality === "full" && <p className="hint">Role para discar. Arraste para girar.</p>}
+          <nav className="dial" aria-label="Disque LEO">
+            {worlds.map((w, i) => (
+              <button key={w.digit} type="button" onClick={() => goTo(i)} aria-current={i === active || undefined} aria-label={`Tecla ${w.digit}: ${w.name}`}>
+                <b>{w.digit}</b>
+                <span aria-hidden>
+                  {w.letters.split("").map((l, j) => (
+                    <i key={l} data-hit={j === w.hit}>
+                      {l}
+                    </i>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </nav>
+          {quality === "full" && <p className="hint">Role para discar. Arraste para girar.</p>}
         </div>
       </div>
     </section>

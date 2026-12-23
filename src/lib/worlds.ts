@@ -21,7 +21,9 @@ export type World = Look & {
   title: [string, string];
   text: string;
   cta: string;
-  message: string;
+  /** página do botão; sem ela, o botão abre o WhatsApp com `message` */
+  href?: string;
+  message?: string;
 };
 
 export const worlds: World[] = [
@@ -32,8 +34,8 @@ export const worlds: World[] = [
     name: "Leve o novo",
     title: ["Leve", "o novo."],
     text: "Smartphones e acessórios para escolher com calma, na tela ou no balcão.",
-    cta: "Pedir pelo WhatsApp",
-    message: "Olá, LeoCell! Quero ver os smartphones disponíveis.",
+    cta: "Ver os aparelhos",
+    href: "/catalogo",
     tone: "ink",
     field: { center: "#97d846", edge: "#64a622", beam: "#f1ffd0", beamPower: 0.42, shade: 0.42 },
     body: { frame: "#a4e05a", back: "#3c7016", logo: "#eef2ea" },
@@ -46,9 +48,9 @@ export const worlds: World[] = [
     hit: 1,
     name: "Entregue o usado",
     title: ["Entregue", "o usado."],
-    text: "Conte qual aparelho você tem hoje. A avaliação começa por uma conversa.",
+    text: "Conte qual aparelho você tem hoje e como ele está. A loja responde com o valor.",
     cta: "Avaliar meu aparelho",
-    message: "Olá, LeoCell! Quero avaliar meu celular usado.",
+    href: "/avaliar",
     tone: "paper",
     field: { center: "#454b48", edge: "#0c0e0d", beam: "#dff5c4", beamPower: 0.62, shade: 0.42 },
     body: { frame: "#c9cdcb", back: "#3b3e3e", logo: "#eef2ea" },

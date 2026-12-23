@@ -2,28 +2,29 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useRef } from "react";
-import { finishes, models } from "@/lib/models";
-import { showModel } from "./Studio";
-import { WhatsAppButton } from "./WhatsAppButton";
+import { brands, money, slugify } from "@/lib/catalog";
+import { useCatalog } from "@/lib/edits";
+import { site } from "@/lib/site";
+import { Device, drawn } from "@/shop/Device";
 
-/** cada formato na cor em que o estúdio o apresenta */
-const sides = ["verso", "frente", "frente"];
+/** um aparelho apresenta cada marca */
+const faces = ["iphone-18-pro-max", "galaxy-s26-plus", "motorola-razr-70", "redmi-note-15"];
 
 export function Shelf() {
   const root = useRef<HTMLElement>(null);
+  const { phones } = useCatalog();
   useGSAP(
     () => {
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".piece img", {
-          yPercent: 26,
-          rotation: (i) => (i - 1) * 7,
+        gsap.from(".piece .device", {
+          yPercent: 30,
+          rotation: (i) => (i - 1.5) * 6,
           opacity: 0,
           duration: 1.2,
           ease: "expo.out",
-          stagger: 0.12,
+          stagger: 0.1,
           scrollTrigger: { trigger: ".shelf-row", start: "top 78%" },
         });
-        gsap.from(".board", { scaleX: 0, duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: ".board", start: "top 95%" } });
       });
     },
     { scope: root },
@@ -33,39 +34,38 @@ export function Shelf() {
     <section ref={root} id="vitrine" className="shelf" data-tone="ink" data-bar="#6fb12a">
       <div className="shelf-head">
         <h2 className="title">
-          <span>Vitrine</span> <span>em montagem.</span>
+          <span>Da vitrine</span> <span>para a mão.</span>
         </h2>
-        <p>Os aparelhos desta prateleira são ilustrativos. Modelos, preços e estoque de verdade aparecem aqui quando a loja cadastrar os produtos.</p>
+        <p>Escolha a marca, filtre por preço e armazenamento, coloque lado a lado e simule as parcelas.</p>
       </div>
       <ul className="shelf-row">
-        {models.map((m, i) => (
-          <li key={m.slug} className="piece">
-            <img src={`/stills/estudio-${m.slug}-${m.finish}-${sides[i]}.webp`} width={760} height={1000} alt={`Aparelho ilustrativo ${m.name.toLowerCase()} na cor ${finishes[m.finish].name.toLowerCase()}`} loading="lazy" />
-            <div className="board" aria-hidden />
-            <div className="piece-head">
-              <h3>{m.name}</h3>
-              <button type="button" onClick={() => showModel(i)}>
-                Ver no estúdio
-              </button>
-            </div>
-            <dl>
-              <div>
-                <dt>Modelo</dt>
-                <dd>a cadastrar</dd>
-              </div>
-              <div>
-                <dt>Preço</dt>
-                <dd>a cadastrar</dd>
-              </div>
-              <div>
-                <dt>Estoque</dt>
-                <dd>a cadastrar</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
+        {brands.map((b, i) => {
+          const mine = phones.filter((p) => p.brand === b);
+          const p = mine.find((p) => p.slug === faces[i]) ?? mine[0];
+          if (!p) return null;
+          return (
+            <li key={b} className="piece">
+              <a href={`/catalogo#${slugify(b)}`}>
+                <Device {...drawn(p)} />
+                <span className="board" aria-hidden />
+                <b>{b}</b>
+                <span>
+                  {mine.length} modelos{mine.some((p) => p.used) && " novos e seminovos"}, a partir de {money(Math.min(...mine.flatMap((p) => p.variants.map((v) => v.price))))}
+                </span>
+              </a>
+            </li>
+          );
+        })}
       </ul>
-      <WhatsAppButton message="Olá, LeoCell! Quais aparelhos vocês têm hoje?">Perguntar o que tem hoje</WhatsAppButton>
+      <div className="shelf-do">
+        <a href="/catalogo" className="btn">
+          Abrir o catálogo
+        </a>
+        <a href="/catalogo#acessorios" className="btn btn-quiet">
+          Ver acessórios
+        </a>
+        {site.demo && <p>Preços de referência e estoque de demonstração.</p>}
+      </div>
     </section>
   );
 }

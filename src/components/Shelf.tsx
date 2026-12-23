@@ -3,8 +3,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useRef } from "react";
 import { brands, money, slugify } from "@/lib/catalog";
-import { useCatalog } from "@/lib/edits";
-import { site } from "@/lib/site";
+import { useCatalog } from "@/lib/store";
 import { Device, drawn } from "@/shop/Device";
 
 /** um aparelho apresenta cada marca */
@@ -12,7 +11,8 @@ const faces = ["iphone-18-pro-max", "galaxy-s26-plus", "motorola-razr-70", "redm
 
 export function Shelf() {
   const root = useRef<HTMLElement>(null);
-  const { phones } = useCatalog();
+  const { status, demo, phones } = useCatalog();
+  const live = status === "live";
   useGSAP(
     () => {
       gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
@@ -50,7 +50,9 @@ export function Shelf() {
                 <span className="board" aria-hidden />
                 <b>{b}</b>
                 <span>
-                  {mine.length} modelos{mine.some((p) => p.used) && " novos e seminovos"}, a partir de {money(Math.min(...mine.flatMap((p) => p.variants.map((v) => v.price))))}
+                  {live
+                    ? `${mine.length} ${mine.length === 1 ? "modelo" : "modelos"}${mine.some((p) => p.used) ? " novos e seminovos" : ""}, a partir de ${money(Math.min(...mine.flatMap((p) => p.variants.map((v) => v.price))))}`
+                    : "Ver modelos e preços"}
                 </span>
               </a>
             </li>
@@ -64,7 +66,7 @@ export function Shelf() {
         <a href="/catalogo#acessorios" className="btn btn-quiet">
           Ver acessórios
         </a>
-        {site.demo && <p>Preços de referência e estoque de demonstração.</p>}
+        {live && demo && <p>Preços de referência e estoque de demonstração.</p>}
       </div>
     </section>
   );

@@ -1,9 +1,10 @@
 /**
- * Catálogo de demonstração.
+ * Catálogo inicial, de demonstração: é a primeira carga do banco (npm run seed) e o que
+ * aparece quando o site roda sem banco. Depois disso, quem manda é o painel em /gerenciar.
  *
  * Preços: referência de mercado de dezembro de 2026, não são preços da LeoCell.
  * Origem e método em docs/precos-referencia.md.
- * Estoque: fictício, a pedido da loja. Os dois podem ser alterados em /gerenciar.
+ * Estoque: fictício, a pedido da loja.
  *
  * Os desenhos do site não reproduzem os aparelhos: mostram só o nome do modelo
  * e o tamanho da tela, em escala.
@@ -12,10 +13,12 @@ export const brands = ["Apple", "Samsung", "Motorola", "Xiaomi"] as const;
 export type Brand = (typeof brands)[number];
 export type Tier = "base" | "plus" | "pro" | "max";
 
-export type Variant = { sku: string; gb: number; price: number; stock: number };
+/** price é o que vale hoje; was, o preço cheio, só existe durante a oferta */
+type Priced = { price: number; was?: number; until?: string | null };
+export type Variant = Priced & { sku: string; gb: number; stock: number };
 export type Phone = {
   slug: string;
-  brand: Brand;
+  brand: string;
   name: string;
   /** o que a tela do desenho mostra: até três caracteres grandes e um complemento */
   glyph: string;
@@ -29,6 +32,10 @@ export type Phone = {
   mah: number | null;
   net: "4G" | "5G";
   used: boolean;
+  /** dobra ao meio: o desenho ganha a dobra */
+  folds: boolean;
+  /** garantia em dias; 0 = a loja não informou */
+  warranty: number;
   variants: Variant[];
 };
 
@@ -58,7 +65,22 @@ export const storage = (gb: number) => (gb >= 1024 ? `${gb / 1024} TB` : `${gb} 
 const make = (brand: Brand, used: boolean, rows: Row[]): Phone[] =>
   rows.map(([name, glyph, sub, tier, inches, mp, mah, net, v]) => {
     const slug = slugify(name);
-    return { slug, brand, name, glyph, sub, tier, inches, mp, mah, net, used, variants: v.map(([gb, price, stock]) => ({ sku: `${slug}-${gb}`, gb, price, stock })) };
+    return {
+      slug,
+      brand,
+      name,
+      glyph,
+      sub,
+      tier,
+      inches,
+      mp,
+      mah,
+      net,
+      used,
+      folds: /Flip|Razr/.test(name),
+      warranty: 0,
+      variants: v.map(([gb, price, stock]) => ({ sku: `${slug}-${gb}`, gb, price, stock })),
+    };
   });
 
 const T = 1024;
@@ -804,10 +826,20 @@ export const phones: Phone[] = [
 
 export const kinds = ["Capinhas", "Películas", "Carga", "Áudio", "Outros"] as const;
 export type Kind = (typeof kinds)[number];
-export type Art = "case" | "clear" | "armor" | "film" | "privacy" | "lens" | "plug" | "cable" | "car" | "bank" | "buds" | "mount" | "card" | "speaker";
-export type Accessory = { slug: string; kind: Kind; name: string; note: string; art: Art; price: number; stock: number };
+export const arts = ["case", "clear", "armor", "film", "privacy", "lens", "plug", "cable", "car", "bank", "buds", "mount", "card", "speaker"] as const;
+export type Art = (typeof arts)[number];
+export type Accessory = Priced & { slug: string; kind: Kind; name: string; note: string; art: Art; warranty: number; stock: number };
 
-const acc = (kind: Kind, name: string, note: string, art: Art, price: number, stock: number): Accessory => ({ slug: slugify(name), kind, name, note, art, price, stock });
+const acc = (kind: Kind, name: string, note: string, art: Art, price: number, stock: number): Accessory => ({
+  slug: slugify(name),
+  kind,
+  name,
+  note,
+  art,
+  warranty: 0,
+  price,
+  stock,
+});
 
 export const accessories: Accessory[] = [
   acc("Capinhas", "Capinha de silicone", "Toque macio, várias cores", "case", 49.9, 40),
@@ -830,9 +862,6 @@ export const accessories: Accessory[] = [
   acc("Outros", "Suporte veicular", "Fixa na saída de ar", "mount", 49.9, 16),
   acc("Outros", "Cartão de memória 128 GB", "Para aparelhos com entrada microSD", "card", 79.9, 11),
 ];
-
-/** aparelhos que dobram ao meio: o desenho ganha a dobra */
-export const folds = (p: Phone) => /Flip|Razr/.test(p.name);
 
 export const money = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: Number.isInteger(v) ? 0 : 2 });
 export const stockText = (n: number) => (n <= 0 ? "Sob encomenda" : n === 1 ? "Última unidade" : `${n} em estoque`);

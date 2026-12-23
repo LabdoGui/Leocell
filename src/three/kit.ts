@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { LOGO_VIEWBOX, logoPaths } from "@/brand/logo-paths";
+import { LOGO_VIEWBOX } from "@/brand/logo-paths";
+import { paintLogo } from "@/brand/paint";
 import type { Look } from "@/lib/worlds";
 import { paintOf } from "./paint";
 
@@ -93,17 +94,8 @@ function backLogo() {
   c.width = 2048;
   c.height = 820;
   const g = c.getContext("2d")!;
-  g.scale(c.width / LOGO_VIEWBOX.w, c.width / LOGO_VIEWBOX.w);
-  g.fillStyle = "#fff";
-  [logoPaths.leo, logoPaths.cell, logoPaths.telecom].forEach((d) => g.fill(new Path2D(d), "evenodd"));
-  // o mascote entra como silhueta cheia, separada das letras por um respiro
-  const sil = new Path2D(logoPaths.sil);
-  g.globalCompositeOperation = "destination-out";
-  g.lineWidth = 9;
-  g.stroke(sil);
-  g.fill(sil);
-  g.globalCompositeOperation = "source-over";
-  g.fill(sil, "evenodd");
+  g.translate(0, (c.height - (c.width * LOGO_VIEWBOX.h) / LOGO_VIEWBOX.w) / 2);
+  paintLogo(g, c.width, "#fff");
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 16;
   return t;

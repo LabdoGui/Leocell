@@ -2,7 +2,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/lib/site";
+import { useCatalog } from "@/lib/store";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 type Service = { name: string; text: string; ask: string; page?: [href: string, label: string] };
@@ -28,7 +28,7 @@ const services: Service[] = [
   },
   {
     name: "Parcelar",
-    text: `Até ${site.credit.max}x sem juros. Abra a ficha de um aparelho e veja quanto fica por mês, com ou sem entrada.`,
+    text: "Abra a ficha de um aparelho e veja quanto fica por mês, com ou sem entrada.",
     ask: "Quero simular o parcelamento de um aparelho.",
     page: ["/catalogo", "Simular num aparelho"],
   },
@@ -53,6 +53,8 @@ export function Keypad() {
   const root = useRef<HTMLElement>(null);
   const [on, setOn] = useState(4);
   const s = services[on];
+  const { status, credit } = useCatalog();
+  const terms = s.name === "Parcelar" && status === "live" ? `Até ${credit.max}x${credit.rate === 0 ? " sem juros" : ""}. ` : "";
 
   // com a seção na tela, as teclas 1 a 9 do teclado físico também discam
   useEffect(() => {
@@ -97,7 +99,10 @@ export function Keypad() {
         <div className="display" aria-live="polite">
           <div key={on} className="display-in">
             <p className="display-name">{s.name}</p>
-            <p className="display-text">{s.text}</p>
+            <p className="display-text">
+              {terms}
+              {s.text}
+            </p>
           </div>
         </div>
         <div className="keypad-do">

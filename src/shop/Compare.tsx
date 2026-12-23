@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
-import { brands, condition, money, stockText, storage, type Phone } from "@/lib/catalog";
+import { condition, money, stockText, storage, type Phone } from "@/lib/catalog";
+import { span } from "@/lib/product";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { Was } from "./Catalog";
 import { Device, drawn } from "./Device";
 import { Dialog } from "./Dialog";
 
@@ -24,7 +26,10 @@ export function Compare({ phones, picked, setPicked, onOpen, onClose }: Props) {
       "Preço",
       ({ v }) => (
         <>
-          <b className="versus-price">{money(v.price)}</b>
+          <b className="versus-price">
+            {money(v.price)}
+            <Was price={v.was} />
+          </b>
           {real.length > 1 && <small>{v.price === low ? "o mais barato" : `${money(v.price - low)} a mais`}</small>}
         </>
       ),
@@ -35,6 +40,9 @@ export function Compare({ phones, picked, setPicked, onOpen, onClose }: Props) {
     ["Câmera principal", ({ p }) => `${p.mp} MP`, (p) => p.mp],
     ["Bateria", ({ p }) => (p.mah ? `${p.mah.toLocaleString("pt-BR")} mAh` : p.brand === "Apple" ? "A Apple não informa" : "Pergunte à loja"), (p) => p.mah],
     ["Rede", ({ p }) => p.net, (p) => +p.net[0]],
+    ...(real.some((c) => c.p.warranty)
+      ? [["Garantia", ({ p }: { p: Phone }) => (p.warranty ? span(p.warranty) : "Pergunte à loja"), (p: Phone) => p.warranty] as (typeof rows)[number]]
+      : []),
   ];
   const names = new Intl.ListFormat("pt-BR").format(real.map((c) => `${c.p.name} ${storage(c.v.gb)}`));
 
@@ -55,7 +63,7 @@ export function Compare({ phones, picked, setPicked, onOpen, onClose }: Props) {
                     <span aria-hidden>{c?.p.name ?? "Escolha um aparelho"}</span>
                     <select aria-label={`Aparelho ${i + 1}`} value={c?.p.slug ?? ""} onChange={(e) => swap(i, e.target.value)}>
                       <option value="">{c ? "Tirar da comparação" : "Escolha um aparelho"}</option>
-                      {brands.map((b) => (
+                      {[...new Set(phones.map((p) => p.brand))].map((b) => (
                         <optgroup key={b} label={b}>
                           {phones
                             .filter((p) => p.brand === b && (p.slug === c?.p.slug || !picked.includes(p.slug)))

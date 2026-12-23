@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
 import { condition, money, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
-import { installment, type Credit } from "@/lib/edits";
+import { dateBr, span } from "@/lib/product";
+import { installment, useCatalog, type Credit } from "@/lib/store";
 import { site } from "@/lib/site";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Art } from "./Art";
+import { Was } from "./Catalog";
 import { Device, drawn } from "./Device";
 import { Dialog } from "./Dialog";
 import { Qr, qrTarget } from "./Qr";
@@ -19,6 +21,19 @@ const rest = (e: React.PointerEvent<HTMLElement>) => {
   e.currentTarget.style.removeProperty("--ry");
   e.currentTarget.style.removeProperty("--rx");
 };
+
+type Terms = { was?: number; until?: string | null; warranty: number };
+/** prazo da oferta e garantia: só o que a loja informou */
+function Terms({ was, until, warranty }: Terms) {
+  if (!was && !warranty) return null;
+  return (
+    <p className="terms">
+      {was && <span className="deal">Oferta{until && ` até ${dateBr(until)}`}</span>}
+      {warranty > 0 && <span>Garantia de {span(warranty)}</span>}
+    </p>
+  );
+}
+const DemoNote = () => useCatalog().demo && <p className="fine-note">Preço de referência e estoque de demonstração. A loja confirma os dois.</p>;
 
 type Props = {
   p: Phone;
@@ -45,8 +60,15 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
   const plan = paid ? "à vista" : `${entry ? `entrada de ${money(entry)} mais ` : ""}${n}x de ${money(part)}${credit.rate === 0 ? " sem juros" : ""}`;
   const ask =
     v.stock > 0
-      ? `Quero o ${title} (${condition(p).toLowerCase()}), que vi no site por ${money(v.price)}. Pensei em pagar ${plan}. Ainda tem?`
+      ? `Quero o ${title} (${condition(p).toLowerCase()}), que vi no site ${v.was ? "na oferta de" : "por"} ${money(v.price)}. Pensei em pagar ${plan}. Ainda tem?`
       : `Quero encomendar o ${title} (${condition(p).toLowerCase()}). Qual o prazo e o valor?`;
+
+  const along = extras.filter(
+    (a) =>
+      a.stock > 0 &&
+      ["capinha-anti-impacto", "pelicula-de-vidro-3d", "carregador-usb-c-20-w", "cabo-usb-c-para-lightning"].includes(a.slug) &&
+      !(a.slug.includes("lightning") && !/^iPhone (1[1-4]|SE)/.test(p.name)),
+  );
 
   return (
     <Dialog className="sheet" label={p.name} onClose={onClose}>
@@ -92,12 +114,16 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
         </fieldset>
 
         <div className="buy" aria-live="polite">
-          <p className="big-price">{money(v.price)}</p>
+          <p className="big-price">
+            {money(v.price)}
+            <Was price={v.was} />
+          </p>
           <p className="stock" data-n={Math.min(v.stock, 2)}>
             {stockText(v.stock)}
           </p>
         </div>
-        {site.demo && <p className="fine-note">Preço de referência e estoque de demonstração. A loja confirma os dois.</p>}
+        <Terms was={v.was} until={v.until} warranty={p.warranty} />
+        <DemoNote />
 
         <div className="plan">
           <h3>Simule as parcelas</h3>
@@ -153,13 +179,11 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
           </button>
         </div>
 
-        <div className="also">
-          <h3>Leve junto</h3>
-          <ul>
-            {extras
-              .filter((a) => a.kind !== "Áudio" && a.stock > 0 && !(a.slug.includes("lightning") && !/^iPhone (1[1-4]|SE)/.test(p.name)))
-              .filter((a) => ["capinha-anti-impacto", "pelicula-de-vidro-3d", "carregador-usb-c-20-w", "cabo-usb-c-para-lightning"].includes(a.slug))
-              .map((a) => (
+        {along.length > 0 && (
+          <div className="also">
+            <h3>Leve junto</h3>
+            <ul>
+              {along.map((a) => (
                 <li key={a.slug}>
                   <button type="button" onClick={() => onOpen(a.slug)}>
                     <Art kind={a.art} />
@@ -168,8 +192,9 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
                   </button>
                 </li>
               ))}
-          </ul>
-        </div>
+            </ul>
+          </div>
+        )}
         <QrBlock slug={p.slug} name={p.name} />
       </div>
     </Dialog>
@@ -202,12 +227,16 @@ export function AccessorySheet({ a, phones, onClose }: { a: Accessory; phones: P
         <h2>{a.name}</h2>
         <p>{a.note}.</p>
         <div className="buy">
-          <p className="big-price">{money(a.price)}</p>
+          <p className="big-price">
+            {money(a.price)}
+            <Was price={a.was} />
+          </p>
           <p className="stock" data-n={Math.min(a.stock, 2)}>
             {stockText(a.stock)}
           </p>
         </div>
-        {site.demo && <p className="fine-note">Preço de referência e estoque de demonstração. A loja confirma os dois.</p>}
+        <Terms was={a.was} until={a.until} warranty={a.warranty} />
+        <DemoNote />
         {fitted && (
           <label className="field">
             Para qual aparelho?

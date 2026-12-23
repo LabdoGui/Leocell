@@ -1,0 +1,162 @@
+"use client";
+import { useEffect, useState } from "react";
+import { demo } from "@/lib/demo";
+import type { Member } from "./backend";
+import { NumberField, Sure, TextField } from "./fields";
+import { usePanel } from "./Panel";
+
+export function Settings() {
+  const { api, me, data, act, refresh, say } = usePanel();
+  const [max, setMax] = useState<number | null>(data.settings.installments);
+  const [rate, setRate] = useState(data.settings.interest);
+  const [real, setReal] = useState(false);
+  const save = (change: Parameters<typeof api.setSettings>[0], done: string) =>
+    act(async () => {
+      await api.setSettings(change);
+      await refresh();
+    }, done);
+
+  return (
+    <div className="boxes">
+      <form
+        className="box"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save({ installments: max!, interest: rate }, "Parcelamento salvo.");
+        }}
+      >
+        <h2>Parcelamento</h2>
+        <NumberField label="Máximo de parcelas" value={max} onChange={setMax} min={1} max={48} required />
+        <NumberField
+          label="Juros ao mês (%)"
+          value={rate}
+          onChange={setRate}
+          max={20}
+          decimal
+          placeholder="não informado"
+          hint={rate === 0 ? "0 aparece como “sem juros”." : rate === null ? "Vazio, o site avisa que a loja informa a taxa." : undefined}
+        />
+        <button className="btn">Salvar parcelamento</button>
+      </form>
+
+      <section className="box">
+        <h2>Aviso de demonstração</h2>
+        {data.settings.demo ? (
+          <>
+            <p>O catálogo avisa que os preços são de referência e o estoque é fictício. Tire o aviso depois de conferir todos os preços e estoques.</p>
+            <label className="check">
+              <input type="checkbox" className="switch" checked={real} onChange={() => setReal(!real)} />
+              Conferi preços e estoques
+            </label>
+            <button type="button" className="btn" disabled={!real} onClick={() => save({ demo: false }, "Aviso retirado do site.")}>
+              Tirar o aviso
+            </button>
+          </>
+        ) : (
+          <>
+            <p>O site mostra preços e estoques como valores reais da loja.</p>
+            <button type="button" className="btn btn-soft" onClick={() => save({ demo: true }, "Aviso de volta ao site.")}>
+              Voltar a avisar
+            </button>
+          </>
+        )}
+      </section>
+
+      {api.demo ? (
+        <section className="box">
+          <h2>Recomeçar</h2>
+          <p>Apaga o que você mudou neste navegador e volta ao catálogo inicial. No site com banco de dados, aqui fica a lista de quem pode entrar.</p>
+          <Sure className="btn btn-soft" ask="Desfazer tudo" sure="Confirmar: desfazer tudo" onYes={() => (demo.reset(), refresh(), say("Tudo voltou ao catálogo inicial."))} />
+        </section>
+      ) : (
+        me.owner && <Team />
+      )}
+    </div>
+  );
+}
+
+/** só o dono vê: quem entra no painel */
+function Team() {
+  const { api, me, act, say } = usePanel();
+  const [team, setTeam] = useState<Member[]>([]);
+  const [email, setEmail] = useState("");
+  const [made, setMade] = useState<{ code: string; email: string } | null>(null);
+  const load = () => act(async () => setTeam(await api.team()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => void load(), []);
+  const note =
+    made && `Acesso à área da loja LeoCell: abra ${location.origin}/gerenciar, toque em "Primeiro acesso" e use o código ${made.code} com o e-mail ${made.email}. Vale por 7 dias.`;
+
+  return (
+    <section className="box">
+      <h2>Quem pode entrar</h2>
+      <ul className="team">
+        {team.map((m) => (
+          <li key={m.user_id}>
+            <span>
+              {m.email}
+              {m.owner && <small>dono</small>}
+            </span>
+            {!m.owner && (
+              <Sure
+                ask="Remover"
+                sure="Confirmar: remover"
+                label={`Remover ${m.email}`}
+                onYes={() =>
+                  act(async () => {
+                    await api.remove(m.user_id);
+                    await load();
+                  }, `${m.email} não entra mais.`)
+                }
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void act(async () => {
+            setMade({ code: await api.invite(email), email: email.trim().toLowerCase() });
+            setEmail("");
+          });
+        }}
+      >
+        <TextField
+          label="E-mail de quem vai entrar"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          required
+          autoComplete="off"
+          hint="Para trocar uma senha esquecida, gere um código para o mesmo e-mail."
+        />
+        <button className="btn">Gerar código de acesso</button>
+      </form>
+      {made && note && (
+        <div className="code" role="status">
+          <b>{made.code}</b>
+          <p>Para {made.email}. Vale uma vez, por 7 dias. Ele só aparece agora.</p>
+          <div>
+            <a className="btn btn-green" target="_blank" rel="noopener" href={`https://wa.me/?text=${encodeURIComponent(note)}`}>
+              Enviar pelo WhatsApp
+            </a>
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={() =>
+                navigator.clipboard.writeText(note).then(
+                  () => say("Convite copiado."),
+                  () => say("O navegador não deixou copiar. Anote o código.", true),
+                )
+              }
+            >
+              Copiar convite
+            </button>
+          </div>
+        </div>
+      )}
+      {me.owner && team.length === 1 && <p>Só você entra hoje.</p>}
+    </section>
+  );
+}

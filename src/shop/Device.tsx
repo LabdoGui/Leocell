@@ -1,8 +1,7 @@
 import type { Phone } from "@/lib/catalog";
-import { folds } from "@/lib/catalog";
 
 type Drawn = Pick<Phone, "glyph" | "sub" | "tier" | "inches"> & { fold?: boolean };
-export const drawn = (p: Phone): Drawn => ({ glyph: p.glyph, sub: p.sub, tier: p.tier, inches: p.inches, fold: folds(p) });
+export const drawn = (p: Phone): Drawn => ({ glyph: p.glyph, sub: p.sub, tier: p.tier, inches: p.inches, fold: p.folds });
 
 /**
  * Desenho próprio, igual para todas as marcas: o nome do modelo ocupa a tela,

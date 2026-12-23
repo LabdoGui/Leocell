@@ -139,12 +139,18 @@ export function Intro() {
         </defs>
         <g fill="#fff">
           <g clipPath="url(#metade-leo)">
-            <use className="leo" href="#lc-leo" />
+            <g className="leo">
+              <use href="#lc-leo" transform="translate(8.4 67.9) scale(2.66)" />
+            </g>
           </g>
           <g clipPath="url(#metade-cell)">
-            <use className="cell" href="#lc-cell" />
+            <g className="cell">
+              <use href="#lc-cell" transform="translate(67.4 67.9) scale(2.66)" />
+            </g>
           </g>
-          <use className="tel" href="#lc-telecom" />
+          <g className="tel">
+            <use href="#lc-telecom" transform="translate(238 67.9) scale(2.66)" />
+          </g>
         </g>
         <rect className="flash" x="-700" y="136" width="2140" height="2.5" fill="#b9f067" opacity="0" />
         {[0, 1, 2].map((i) => (

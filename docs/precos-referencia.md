@@ -1,6 +1,6 @@
 # De onde vêm os preços da demonstração
 
-Levantamento de **dezembro de 2026**. São valores de mercado para o catálogo não ficar vazio. **Não são preços da LeoCell**, e um preço publicado obriga a loja a cumpri-lo: antes de abrir o site ao público, confira cada um e mude `demo` para `false` em `src/lib/site.ts`.
+Levantamento de **dezembro de 2026**. São valores de mercado para o catálogo não ficar vazio. **Não são preços da LeoCell**, e um preço publicado obriga a loja a cumpri-lo: antes de abrir o site ao público, confira cada um no painel e tire o aviso de demonstração em Ajustes.
 
 O **estoque é fictício**.
 

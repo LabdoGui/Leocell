@@ -7,12 +7,19 @@ export const site = {
   address: "Rua Almirante Tamandaré, 646-768, São Miguel do Oeste, SC, 89900-000",
   hours: "Todos os dias, das 8h às 17h30",
   instagram: "leocellcelulares",
-  /** parcelamento da loja; rate é o juro ao mês em %: 0 = sem juros, null = não informado */
+  /** parcelamento da primeira carga; rate é o juro ao mês em %: 0 = sem juros. Depois, vale o do painel. */
   credit: { max: 21, rate: 0 as number | null },
   /** endereço público do site, ex.: "https://leocell.com.br". Os QR Codes passam a abrir a ficha do produto. */
   url: null as string | null,
-  /** true enquanto preço é referência de mercado e estoque é fictício: o site avisa quem compra */
-  demo: true,
+  /**
+   * Banco de dados (Supabase). A chave "publishable" é feita para ficar à vista: quem protege
+   * os dados são as regras de acesso em supabase/migrations. A chave secreta nunca entra aqui.
+   * Vazio, o site roda em demonstração: catálogo inicial e mudanças só neste navegador.
+   */
+  db: {
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+    key: process.env.NEXT_PUBLIC_SUPABASE_KEY ?? "",
+  },
 };
 
 export const links = {

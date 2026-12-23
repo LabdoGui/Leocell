@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { brands, storage } from "@/lib/catalog";
-import { useCatalog } from "@/lib/edits";
+import { useCatalog } from "@/lib/store";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Device, drawn } from "./Device";
 import { ShopFooter } from "./ShopFooter";

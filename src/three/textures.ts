@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mascotColors } from "@/brand/Logo";
-import { LOGO_VIEWBOX, logoPaths } from "@/brand/logo-paths";
+import { mascotPaths } from "@/brand/logo-paths";
+import { paintLogo } from "@/brand/paint";
 import { worlds } from "@/lib/worlds";
 
 const PAD: [string, string][] = [
@@ -128,7 +129,7 @@ const mascotFill = Object.keys(mascotColors) as (keyof typeof mascotColors)[];
 const paintMascot = (g: CanvasRenderingContext2D) =>
   mascotFill.forEach((m) => {
     g.fillStyle = mascotColors[m];
-    g.fill(new Path2D(logoPaths[m]), "evenodd");
+    g.fill(new Path2D(mascotPaths[m]), "evenodd");
   });
 function mascot(g: CanvasRenderingContext2D, x: number, y: number, height: number) {
   const k = height / 288;
@@ -279,12 +280,8 @@ export function batteryPrint() {
   g.fillStyle = "#97d846";
   g.fillRect(0, 120, 1024, 26);
   g.save();
-  g.translate(110, 330);
-  const k = 804 / LOGO_VIEWBOX.w;
-  g.scale(k, k);
-  g.fillStyle = "#11130f";
-  [logoPaths.leo, logoPaths.cell, logoPaths.telecom].forEach((d) => g.fill(new Path2D(d), "evenodd"));
-  paintMascot(g);
+  g.translate(110, 400);
+  paintLogo(g, 804, "#11130f", "#8cc63f");
   g.restore();
   g.fillStyle = "#11130f";
   g.font = `500 54px ${font}`;

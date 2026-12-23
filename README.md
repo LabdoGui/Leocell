@@ -1,6 +1,6 @@
 # LeoCell Telecom
 
-Plataforma da LeoCell, loja física e virtual de celulares. **Fase 3 de 5: catálogo e funcionalidades comerciais.**
+Plataforma da LeoCell, loja física e virtual de celulares. **Fase 4 de 5: painel administrativo e banco de dados.**
 
 ```bash
 npm install
@@ -23,7 +23,8 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 - **Cores:** verde `#74b62c` (medido na logo), verde‑luz `#97d846`, preto `#11130f`, grafite `#2b2f2e`, branco `#f7f9f4`.
 - **Tipografia:** Outfit (licença aberta). Peso 700 com peso 200, a mesma relação de "LeoCell" com "Telecom" na logo.
 - **Forma:** a tecla. Botões, seletor, avisos e peças 3D têm canto contínuo e espessura.
-- **Logo:** vetorizada a partir de um print. Quando houver o arquivo original, trocar os caminhos em `src/brand/logo-paths.ts`.
+- **Logo:** vetor oficial da LeoCell (PDF), na versão horizontal; letras pretas ou brancas conforme o fundo, contorno verde. A versão empilhada é o ícone do site e do atalho no celular.
+- **Mascote:** o arquivo oficial não o traz. O desenho foi traçado da imagem enviada pela loja; se houver o vetor, trocar `mascotPaths` em `src/brand/logo-paths.ts`.
 
 ## A página
 
@@ -39,24 +40,47 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 | --- | --- |
 | `/catalogo` | Aparelhos e acessórios. Filtros por marca, preço, armazenamento, estado e estoque; busca; comparação de até três; ficha com parcelas, WhatsApp e QR Code. |
 | `/avaliar` | Pedido de avaliação do usado. O aparelho desenhado mostra o estado marcado; o envio é pelo WhatsApp. |
-| `/gerenciar` | Área da loja: preço, estoque, mostrar ou esconder, parcelas, juros e impressão das etiquetas com QR Code. |
+| `/gerenciar` | Painel da loja, com login: produtos, preços, estoque, ofertas, garantias, mais vistos, parcelamento, equipe e etiquetas com QR Code. |
 
-- **Preços e estoque são de demonstração.** Origem em [`docs/precos-referencia.md`](docs/precos-referencia.md).
-- **O que se muda em `/gerenciar` vale só naquele navegador.** Para valer para todos, altere `src/lib/catalog.ts` ou espere o painel da Fase 4. A página não tem senha: ela não altera nada para outras pessoas.
+- **Preços e estoque iniciais são de demonstração.** Origem em [`docs/precos-referencia.md`](docs/precos-referencia.md). O aviso no catálogo sai em Ajustes, depois que a loja confere tudo.
 - **Fichas têm endereço próprio** (`/catalogo#iphone-13`). Quando `url` estiver preenchido em `site.ts`, os QR Codes abrem a ficha; até lá, abrem o WhatsApp com o nome do produto. Imprima as etiquetas depois de definir o domínio.
 - **Os desenhos dos aparelhos são próprios e iguais para todas as marcas:** nome do modelo na tela e altura proporcional às polegadas. Não usam foto nem desenho de fabricante.
 - Estas páginas não carregam o 3D nem o GSAP.
 
 Os três formatos (Clássico, Dobrável, Compacto) e as peças internas são desenhos originais em código. Não reproduzem aparelhos à venda, por isso dispensam licença de fabricante. O mascote aparece apenas como arte 2D da logo: não há modelo 3D dele autorizado para animação.
 
+## Banco de dados e painel
+
+O site continua estático. O navegador conversa direto com o Supabase, e **as regras de acesso ficam no banco** (`supabase/migrations`), não na tela:
+
+- Cliente, sem conta: lê produtos à mostra, preços e ajustes. Só isso.
+- Equipe: cadastra, altera, controla estoque, ofertas e garantias, vê os mais vistos.
+- Dono: tudo isso, mais convidar e remover pessoas.
+
+Ninguém se cadastra sozinho. O dono gera um código de uso único, preso ao e-mail e válido por 7 dias; a pessoa o usa em "Primeiro acesso" para criar a senha. O mesmo código troca uma senha esquecida. Se o próprio dono esquecer a dele, um código novo sai pelo SQL do projeto: `insert into private.invites values (private.hash('CODIGO'), 'email@dele', now() + interval '1 day');`
+
+"Mais vistos" soma uma visualização por produto e por visita, sem guardar nada sobre quem viu; quem é da equipe não conta. As garantias guardam nome, telefone e IMEI de clientes: dados pessoais, visíveis só para a equipe.
+
+**Sem banco configurado, tudo funciona em demonstração:** as mudanças ficam no navegador e o painel não pede senha.
+
+```bash
+npm i -D supabase && npx supabase start      # banco local, requer Docker
+npm run test:banco                           # quem pode o quê, pela API
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_KEY=<chave publishable> npm run dev
+npm run seed                                 # refaz supabase/seed.sql a partir de src/lib/catalog.ts
+```
+
 ## Onde mexer
 
 | Arquivo | O que contém |
 | --- | --- |
-| `src/lib/site.ts` | WhatsApp, endereço, horário, Instagram, parcelamento, domínio e aviso de demonstração |
-| `src/lib/catalog.ts` | Produtos, preços, estoque e especificações |
-| `src/lib/edits.ts` | Alterações de `/gerenciar` e conta das parcelas |
-| `src/shop/` | Catálogo, ficha, comparação, avaliação e gerência; estilo em `src/app/(loja)/shop.css` |
+| `src/lib/site.ts` | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco |
+| `src/lib/catalog.ts` | Catálogo inicial: primeira carga do banco e modo demonstração |
+| `src/lib/store.ts` | O que o cliente vê: leitura do banco, visualizações e conta das parcelas |
+| `src/lib/product.ts` | Formato das linhas do banco, preço em oferta e garantia |
+| `src/shop/` | Catálogo, ficha, comparação e avaliação; estilo em `src/app/(loja)/shop.css` |
+| `src/shop/admin/` | Painel. `remote.ts` fala com o banco e `local.ts` faz a demonstração |
+| `supabase/` | Tabelas, regras de acesso, função que cria contas, primeira carga e testes |
 | `src/lib/worlds.ts` | Textos, cores, luz e ritmo do scroll dos três mundos |
 | `src/lib/inside.ts` | Dicas das seis partes, ritmo e ambiente da vista explodida |
 | `src/lib/models.ts` | Formatos e acabamentos do estúdio |
@@ -76,12 +100,12 @@ Os três formatos (Clássico, Dobrável, Compacto) e as peças internas são des
 
 ## Licenças
 
-Next.js, React, Three.js, React Three Fiber, Tailwind CSS e uqr (QR Code) são MIT. O GSAP é gratuito para uso comercial, com licença própria ("Standard no charge"). Nenhum serviço ou API paga é utilizado.
+Next.js, React, Three.js, React Three Fiber, Tailwind CSS, supabase-js e uqr (QR Code) são MIT. O Supabase é de código aberto e roda no plano gratuito. O GSAP é gratuito para uso comercial, com licença própria ("Standard no charge"). Nenhum serviço ou API paga é utilizado.
 
 ## Fases
 
 1. Identidade visual e protótipo da página inicial (aprovada)
 2. Experiência 3D e animações cinematográficas (aprovada)
-3. **Catálogo e funcionalidades comerciais** (esta entrega)
-4. Painel administrativo e banco de dados
+3. Catálogo e funcionalidades comerciais (aprovada)
+4. **Painel administrativo e banco de dados** (esta entrega)
 5. Modo showroom, testes e publicação

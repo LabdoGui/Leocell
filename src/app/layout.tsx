@@ -7,6 +7,8 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: 
 export const metadata: Metadata = {
   title: "LeoCell Telecom",
   description: "Smartphones, acessórios e avaliação de celulares usados, na loja física e pela internet.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { title: "LeoCell" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };

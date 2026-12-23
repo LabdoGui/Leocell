@@ -1,6 +1,6 @@
 # LeoCell Telecom
 
-Plataforma da LeoCell, loja física e virtual de celulares. **Fase 4 de 5: painel administrativo e banco de dados.**
+Plataforma da LeoCell, loja física e virtual de celulares. **Fase 5 de 5: publicação, modo showroom e testes.**
 
 ```bash
 npm install
@@ -43,7 +43,7 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 | `/gerenciar` | Painel da loja, com login: produtos, preços, estoque, ofertas, garantias, mais vistos, parcelamento, equipe e etiquetas com QR Code. |
 
 - **Preços e estoque iniciais são de demonstração.** Origem em [`docs/precos-referencia.md`](docs/precos-referencia.md). O aviso no catálogo sai em Ajustes, depois que a loja confere tudo.
-- **Fichas têm endereço próprio** (`/catalogo#iphone-13`). Quando `url` estiver preenchido em `site.ts`, os QR Codes abrem a ficha; até lá, abrem o WhatsApp com o nome do produto. Imprima as etiquetas depois de definir o domínio.
+- **Fichas têm endereço próprio** (`/catalogo#iphone-13`), e é ele que os QR Codes abrem no site publicado. Rodando fora dele, sem endereço, os códigos abrem o WhatsApp com o nome do produto. Imprima as etiquetas depois de definir o domínio.
 - **Os desenhos dos aparelhos são próprios e iguais para todas as marcas:** nome do modelo na tela e altura proporcional às polegadas. Não usam foto nem desenho de fabricante.
 - Estas páginas não carregam o 3D nem o GSAP.
 
@@ -72,6 +72,21 @@ npm run test:banco                           # quem pode o quê, pela API
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_KEY=<chave publishable> npm run dev
 npm run seed                                 # refaz supabase/seed.sql a partir de src/lib/catalog.ts
 ```
+
+## Publicação
+
+Cloudflare Pages, no plano gratuito, ligada a este repositório: cada mudança na `main` vai ao ar sozinha.
+
+| Campo | Valor |
+| --- | --- |
+| Production branch | `main` |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+
+- O endereço `*.pages.dev` é reconhecido sozinho. Com domínio próprio, escreva-o em `url`, em `src/lib/site.ts`.
+- **O site nasce fora do Google.** Depois que a loja conferir preços e estoque, mude `open` para `true` em `src/lib/site.ts`.
+- `public/_headers` limita com quem o site pode falar. Se o projeto do Supabase mudar, mude o endereço lá também.
+- O plano gratuito da Cloudflare não permite coletar dados de cartão. O site não coleta: o pedido segue pelo WhatsApp.
 
 ## Onde mexer
 
@@ -110,5 +125,5 @@ Next.js, React, Three.js, React Three Fiber, Tailwind CSS, supabase-js e uqr (QR
 1. Identidade visual e protótipo da página inicial (aprovada)
 2. Experiência 3D e animações cinematográficas (aprovada)
 3. Catálogo e funcionalidades comerciais (aprovada)
-4. **Painel administrativo e banco de dados** (esta entrega)
-5. Modo showroom, testes e publicação
+4. Painel administrativo e banco de dados (aprovada)
+5. **Publicação, modo showroom e testes** (em andamento)

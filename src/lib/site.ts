@@ -9,8 +9,13 @@ export const site = {
   instagram: "leocellcelulares",
   /** parcelamento da primeira carga; rate é o juro ao mês em %: 0 = sem juros. Depois, vale o do painel. */
   credit: { max: 21, rate: 0 as number | null },
-  /** endereço público do site, ex.: "https://leocell.com.br". Os QR Codes passam a abrir a ficha do produto. */
-  url: null as string | null,
+  /**
+   * Endereço público do site: é ele que os QR Codes abrem. Na Cloudflare Pages vem sozinho;
+   * quando houver domínio próprio, escreva aqui, ex.: "https://leocell.com.br".
+   */
+  url: process.env.NEXT_PUBLIC_SITE_URL || null,
+  /** true quando a loja tiver conferido preços e estoque: libera o site para o Google */
+  open: false,
   /**
    * Banco de dados (Supabase). A chave "publishable" é feita para ficar à vista: quem protege
    * os dados são as regras de acesso em supabase/migrations. A chave secreta nunca entra aqui.

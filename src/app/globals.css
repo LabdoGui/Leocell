@@ -1430,3 +1430,30 @@ body {
     opacity: 1;
   }
 }
+
+/* ---------- página não encontrada ---------- */
+.lost {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  padding: 20px var(--gutter) 40px;
+  color: var(--color-ink);
+  background: radial-gradient(120% 90% at 70% 40%, #97d846, #74b62c 70%, #5f9d20);
+}
+.lost > div {
+  align-self: center;
+}
+.lost p {
+  margin-top: 20px;
+  font-size: 1.25rem;
+}
+.lost-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+.lost-do a:not(.btn) {
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}

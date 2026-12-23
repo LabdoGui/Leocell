@@ -1743,7 +1743,8 @@ html[data-modal] {
     margin: 10mm;
   }
   html,
-  body {
+  body,
+  .manage {
     background: #fff;
   }
   .manage > :not(main),

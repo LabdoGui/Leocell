@@ -236,7 +236,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
       <fieldset className="lines">
         <legend>{phone ? "Versões" : "Preço e estoque"}</legend>
         {lines.map((l) => (
-          <div key={l.key} className="line">
+          <div key={l.key} className="stock-line">
             {phone &&
               (l.sku ? (
                 <p>

@@ -1,8 +1,11 @@
+"use client";
+import { useKiosk } from "@/lib/kiosk";
 import { whatsappUrl } from "@/lib/site";
 
 type Props = { message: string; children: React.ReactNode; className?: string };
 
 export function WhatsAppButton({ message, children, className = "" }: Props) {
+  if (useKiosk()) return null;
   return (
     <a className={`btn ${className}`} href={whatsappUrl(message)} target="_blank" rel="noopener noreferrer">
       <svg viewBox="0 0 24 24" aria-hidden className="size-[1.25em] shrink-0" fill="currentColor">

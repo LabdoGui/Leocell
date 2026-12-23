@@ -10,7 +10,7 @@ import { useExperience } from "./Experience";
  * para fora e o verde da camisa inunda a tela até virar o primeiro mundo.
  */
 export function Intro() {
-  const { quality, sceneReady } = useExperience();
+  const { quality, sceneReady, endIntro } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const flood = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -68,7 +68,10 @@ export function Intro() {
     if (exit.current) return;
     tl.current?.pause();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const done = () => setGone(true);
+    const done = () => {
+      setGone(true);
+      endIntro();
+    };
     if (reduced || quality === "lite") {
       stage.enter = 1;
       exit.current = gsap.timeline({ onComplete: done }).to(root.current, { opacity: 0, duration: reduced ? 0.15 : 0.5 });

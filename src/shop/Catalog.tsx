@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { brands, condition, kinds, money, slugify, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
 import { dateBr } from "@/lib/product";
+import { useKiosk } from "@/lib/kiosk";
 import { countView, reload, useCatalog } from "@/lib/store";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Art } from "./Art";
@@ -26,6 +27,7 @@ const fits = (gb: number, wanted: number[]) => !wanted.length || wanted.includes
 export function Catalog() {
   const { status, demo, phones, accessories, credit } = useCatalog();
   const live = status === "live";
+  const kiosk = useKiosk();
   const [tab, setTab] = useState(all);
   const [wash, setWash] = useState({ from: all, x: "50%", y: "0px" });
   const [used, setUsed] = useState<boolean | null>(null);
@@ -128,7 +130,7 @@ export function Catalog() {
       <a href="#lista" className="skip" onClick={(e) => (e.preventDefault(), document.getElementById("lista")!.focus())}>
         Pular para a lista
       </a>
-      <ShopHeader page="catalogo" />
+      {!kiosk && <ShopHeader page="catalogo" />}
 
       <main>
         <div className="shop-top">
@@ -317,7 +319,7 @@ export function Catalog() {
                 )}
         </div>
       </main>
-      <ShopFooter />
+      {!kiosk && <ShopFooter />}
 
       <div className="tray" data-open={picked.length > 0} inert={!picked.length}>
         <ul>

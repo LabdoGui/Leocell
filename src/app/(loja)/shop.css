@@ -1302,7 +1302,7 @@ html[data-modal] {
   display: grid;
   gap: 14px;
 }
-.line {
+.stock-line {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   gap: 14px;
@@ -1310,10 +1310,10 @@ html[data-modal] {
   padding-bottom: 14px;
   border-bottom: 1px solid var(--rule);
 }
-.line > p {
+.stock-line > p {
   align-self: center;
 }
-.line > p small {
+.stock-line > p small {
   display: block;
   color: #c3c9c5;
 }
@@ -1679,7 +1679,7 @@ html[data-modal] {
     grid-row: 2;
     grid-column: 1 / -1;
   }
-  .line {
+  .stock-line {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

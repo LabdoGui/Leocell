@@ -91,6 +91,13 @@ export function countView(id: string) {
   else demo.view(id);
 }
 
+/** na tela da loja, cada pessoa que chega é uma visita nova */
+export function newVisit() {
+  try {
+    Object.keys(sessionStorage).forEach((k) => k.startsWith("visto:") && sessionStorage.removeItem(k));
+  } catch {}
+}
+
 export type Credit = {
   max: number;
   /** juros ao mês em %; null = a loja ainda não informou */

@@ -2,12 +2,12 @@ import { LEO, type Look } from "./worlds";
 
 /** Partes mostradas na vista explodida. As dicas valem para qualquer smartphone usado. */
 export const parts = [
-  { name: "Tela", tip: "Com o brilho no máximo, passe o dedo por toda a superfície. Manchas, linhas e áreas sem toque aparecem na hora." },
-  { name: "Estrutura", tip: "Apoie o aparelho com a tela para baixo em uma mesa plana. Se ele balançar, a estrutura pode estar torta." },
-  { name: "Placa", tip: "Faça uma chamada, ligue o Wi-Fi, o Bluetooth e a localização. Falha na placa costuma custar caro para consertar." },
-  { name: "Bateria", tip: "Procure a saúde da bateria nos ajustes. Se a tampa estiver estufada, não use nem carregue o aparelho." },
-  { name: "Câmeras", tip: "Fotografe um texto impresso com cada lente. Foco que treme ou mancha sempre no mesmo lugar indica defeito." },
-  { name: "Tampa", tip: "Olhe de perto a borda das lentes e a cor. Trincas ou tons diferentes podem indicar queda ou peça trocada." },
+  { name: "Tela", the: "a tela", tip: "Com o brilho no máximo, passe o dedo por toda a superfície. Manchas, linhas e áreas sem toque aparecem na hora." },
+  { name: "Estrutura", the: "a estrutura", tip: "Apoie o aparelho com a tela para baixo em uma mesa plana. Se ele balançar, a estrutura pode estar torta." },
+  { name: "Placa", the: "a placa", tip: "Faça uma chamada, ligue o Wi-Fi, o Bluetooth e a localização. Falha na placa costuma custar caro para consertar." },
+  { name: "Bateria", the: "a bateria", tip: "Procure a saúde da bateria nos ajustes. Se a tampa estiver estufada, não use nem carregue o aparelho." },
+  { name: "Câmeras", the: "as câmeras", tip: "Fotografe um texto impresso com cada lente. Foco que treme ou mancha sempre no mesmo lugar indica defeito." },
+  { name: "Tampa", the: "a tampa", tip: "Olhe de perto a borda das lentes e a cor. Trincas ou tons diferentes podem indicar queda ou peça trocada." },
 ];
 
 /** Altura da seção em svh. O último trecho, de 100svh, é a passagem para o estúdio. */

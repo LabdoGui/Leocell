@@ -14,6 +14,9 @@ type Experience = {
   sceneReady: boolean;
   markReady: () => void;
   replayIntro: () => void;
+  /** a abertura ainda cobre a tela */
+  intro: boolean;
+  endIntro: () => void;
 };
 
 const Ctx = createContext<Experience>(null!);
@@ -23,6 +26,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const [quality, setQ] = useState<Quality | null>(null);
   const [sceneReady, setReady] = useState(false);
   const [run, setRun] = useState(0);
+  const [intro, setIntro] = useState(true);
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -41,10 +45,15 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const markReady = useCallback(() => setReady(true), []);
   const replayIntro = useCallback(() => {
     window.scrollTo(0, 0);
+    setIntro(true);
     setRun((n) => n + 1);
   }, []);
+  const endIntro = useCallback(() => setIntro(false), []);
 
-  const value = useMemo(() => ({ quality, setQuality, sceneReady, markReady, replayIntro }), [quality, setQuality, sceneReady, markReady, replayIntro]);
+  const value = useMemo(
+    () => ({ quality, setQuality, sceneReady, markReady, replayIntro, intro, endIntro }),
+    [quality, setQuality, sceneReady, markReady, replayIntro, intro, endIntro],
+  );
 
   return (
     <Ctx.Provider value={value}>

@@ -8,13 +8,13 @@ import { useExperience } from "./Experience";
 
 const Scene = dynamic(() => import("@/three/Scene"), { ssr: false });
 
-/** Uma única cena 3D para a página toda, para não carregar o aparelho duas vezes. */
-export function Stage() {
+/** Uma única cena 3D para a página toda, para não carregar o aparelho duas vezes. `covered`: algo a esconde por inteiro. */
+export function Stage({ covered = false }: { covered?: boolean }) {
   const { quality } = useExperience();
-  return quality === "full" ? <Host /> : null;
+  return quality === "full" ? <Host covered={covered} /> : null;
 }
 
-function Host() {
+function Host({ covered }: { covered: boolean }) {
   const { setQuality, markReady } = useExperience();
   const font = useDisplayFont();
   const [visible, setVisible] = useState(true);
@@ -45,5 +45,5 @@ function Host() {
     return () => io.disconnect();
   }, []);
 
-  return createPortal(font && <Scene active={visible} onReady={markReady} onTooSlow={() => setQuality("lite")} />, host);
+  return createPortal(font && <Scene active={visible && !covered} onReady={markReady} onTooSlow={() => setQuality("lite")} />, host);
 }

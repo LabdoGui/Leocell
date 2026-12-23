@@ -62,6 +62,15 @@ export function Settings() {
         )}
       </section>
 
+      <section className="box">
+        <h2>Showroom</h2>
+        <p>Apresentação automática para a TV e o tablet da loja: ofertas, aparelhos em estoque, acessórios e cenas 3D. Os preços acompanham este painel.</p>
+        <p>Abra no aparelho que vai ficar na loja e toque na tela uma vez para usar a tela cheia.</p>
+        <a href="/showroom" className="btn">
+          Abrir o showroom
+        </a>
+      </section>
+
       {api.demo ? (
         <section className="box">
           <h2>Recomeçar</h2>

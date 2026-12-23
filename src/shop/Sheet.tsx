@@ -35,14 +35,14 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
   // abre no armazenamento filtrado; sem filtro, no mais barato que está na loja
   const [sku, setSku] = useState(() => (p.variants.find((v) => gbs.includes(Math.min(v.gb, 1024))) ?? p.variants.find((v) => v.stock > 0) ?? p.variants[0]).sku);
   const [down, setDown] = useState("");
-  const [n, setN] = useState(Math.min(10, credit.max));
+  const [n, setN] = useState(credit.max);
   const v = p.variants.find((v) => v.sku === sku) ?? p.variants[0];
 
   const entry = Math.min(Number(down.replace(/\D/g, "")) || 0, v.price);
   const part = installment(v.price - entry, n, credit.rate);
   const title = `${p.name} ${storage(v.gb)}`;
   const paid = v.price <= entry || (n === 1 && !entry);
-  const plan = paid ? "à vista" : `${entry ? `entrada de ${money(entry)} mais ` : ""}${n}x de ${money(part)}`;
+  const plan = paid ? "à vista" : `${entry ? `entrada de ${money(entry)} mais ` : ""}${n}x de ${money(part)}${credit.rate === 0 ? " sem juros" : ""}`;
   const ask =
     v.stock > 0
       ? `Quero o ${title} (${condition(p).toLowerCase()}), que vi no site por ${money(v.price)}. Pensei em pagar ${plan}. Ainda tem?`
@@ -129,6 +129,7 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
                 <b>
                   {n}x de {money(part)}
                 </b>
+                {credit.rate === 0 && " sem juros"}
                 {entry > 0 && ` mais ${money(entry)} de entrada`}
               </>
             )}
@@ -137,7 +138,7 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
             {credit.rate === null
               ? "Conta sem juros, só para ter uma ideia. A loja informa a taxa e o número de parcelas do seu cartão."
               : credit.rate === 0
-                ? "Sem juros."
+                ? `Até ${credit.max}x sem juros.`
                 : `Juros de ${credit.rate.toLocaleString("pt-BR")}% ao mês. Total de ${money(Math.round((part * n + entry) * 100) / 100)}.`}{" "}
             Seu usado pode entrar no negócio: <a href="/avaliar">peça a avaliação</a>.
           </p>

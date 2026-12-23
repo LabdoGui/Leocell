@@ -53,7 +53,7 @@ Os três formatos (Clássico, Dobrável, Compacto) e as peças internas são des
 
 | Arquivo | O que contém |
 | --- | --- |
-| `src/lib/site.ts` | WhatsApp, endereço, horário, Instagram, domínio e aviso de demonstração |
+| `src/lib/site.ts` | WhatsApp, endereço, horário, Instagram, parcelamento, domínio e aviso de demonstração |
 | `src/lib/catalog.ts` | Produtos, preços, estoque e especificações |
 | `src/lib/edits.ts` | Alterações de `/gerenciar` e conta das parcelas |
 | `src/shop/` | Catálogo, ficha, comparação, avaliação e gerência; estilo em `src/app/(loja)/shop.css` |

@@ -2,6 +2,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useEffect, useRef, useState } from "react";
+import { site } from "@/lib/site";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 type Service = { name: string; text: string; ask: string; page?: [href: string, label: string] };
@@ -27,7 +28,7 @@ const services: Service[] = [
   },
   {
     name: "Parcelar",
-    text: "Abra a ficha de um aparelho e teste a entrada e o número de parcelas que cabem no seu mês.",
+    text: `Até ${site.credit.max}x sem juros. Abra a ficha de um aparelho e veja quanto fica por mês, com ou sem entrada.`,
     ask: "Quero simular o parcelamento de um aparelho.",
     page: ["/catalogo", "Simular num aparelho"],
   },

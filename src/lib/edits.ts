@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useSyncExternalStore } from "react";
 import { accessories, phones } from "./catalog";
+import { site } from "./site";
 
 /**
  * Alterações feitas em /gerenciar. Ficam só neste navegador:
@@ -12,10 +13,11 @@ export type Credit = {
   /** juros ao mês em %; null = a loja ainda não informou */
   rate: number | null;
 };
-type Saved = { items: Record<string, Edit>; credit: Credit };
+/** credit só é gravado quando a loja muda; sem ele, vale o de site.ts */
+type Saved = { items: Record<string, Edit>; credit?: Credit; v: 2 };
 
 const KEY = "leocell:ajustes";
-const empty: Saved = { items: {}, credit: { max: 12, rate: null } };
+const empty: Saved = { items: {}, v: 2 };
 let now: Saved = empty;
 let loaded = false;
 const heard = new Set<() => void>();
@@ -23,7 +25,8 @@ const heard = new Set<() => void>();
 function read() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    now = raw ? { items: raw.items ?? {}, credit: { ...empty.credit, ...raw.credit } } : empty;
+    // a primeira versão gravava o parcelamento provisório junto com qualquer alteração
+    now = raw ? { items: raw.items ?? {}, credit: raw.v === 2 ? raw.credit : undefined, v: 2 } : empty;
   } catch {
     now = empty;
   }
@@ -77,7 +80,8 @@ export function useCatalog() {
   return useMemo(() => {
     const on = (sku: string) => !saved.items[sku]?.hidden;
     return {
-      ...saved,
+      items: saved.items,
+      credit: saved.credit ?? site.credit,
       phones: phones.map((p) => ({ ...p, variants: p.variants.filter((v) => on(v.sku)).map((v) => ({ ...v, ...saved.items[v.sku] })) })).filter((p) => p.variants.length),
       accessories: accessories.filter((a) => on(a.slug)).map((a) => ({ ...a, ...saved.items[a.slug] })),
     };

@@ -13,6 +13,9 @@ type Experience = {
   setQuality: (q: Quality, remember?: boolean) => void;
   sceneReady: boolean;
   markReady: () => void;
+  /** a cena 3D já pode ser montada: antes disso, ela disputaria o processador com o mascote correndo */
+  stageOpen: boolean;
+  openStage: () => void;
   replayIntro: () => void;
   /** a abertura ainda cobre a tela */
   intro: boolean;
@@ -25,6 +28,7 @@ export const useExperience = () => useContext(Ctx);
 export function ExperienceProvider({ children }: { children: React.ReactNode }) {
   const [quality, setQ] = useState<Quality | null>(null);
   const [sceneReady, setReady] = useState(false);
+  const [stageOpen, setStageOpen] = useState(false);
   const [run, setRun] = useState(0);
   const [intro, setIntro] = useState(true);
 
@@ -43,6 +47,7 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
     setQ(q);
   }, []);
   const markReady = useCallback(() => setReady(true), []);
+  const openStage = useCallback(() => setStageOpen(true), []);
   const replayIntro = useCallback(() => {
     window.scrollTo(0, 0);
     setIntro(true);
@@ -51,8 +56,8 @@ export function ExperienceProvider({ children }: { children: React.ReactNode }) 
   const endIntro = useCallback(() => setIntro(false), []);
 
   const value = useMemo(
-    () => ({ quality, setQuality, sceneReady, markReady, replayIntro, intro, endIntro }),
-    [quality, setQuality, sceneReady, markReady, replayIntro, intro, endIntro],
+    () => ({ quality, setQuality, sceneReady, markReady, stageOpen, openStage, replayIntro, intro, endIntro }),
+    [quality, setQuality, sceneReady, markReady, stageOpen, openStage, replayIntro, intro, endIntro],
   );
 
   return (

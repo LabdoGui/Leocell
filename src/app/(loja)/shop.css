@@ -1467,6 +1467,8 @@ html[data-modal] {
   }
   .shop-header .btn-quiet span {
     position: absolute;
+    width: 1px;
+    overflow: hidden;
     clip-path: inset(50%);
   }
   .shop-header nav a {
@@ -1494,41 +1496,24 @@ html[data-modal] {
   .shop .title span {
     display: inline;
   }
-  /* as marcas correm de lado, sem quebrar em três linhas */
-  .tabs {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 4px var(--gutter) 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
+  /* marcas, acessórios e seções ficam todos à vista: nada escondido para o lado */
+  .tabs,
+  .group-chips {
+    gap: 8px;
   }
   .tab {
-    flex: none;
+    flex: 1 0 auto;
     min-height: 52px;
-  }
-  /* no painel as seções ficam todas à vista; quem corre de lado são os filtros */
-  .panel-who + .tabs {
-    flex-wrap: wrap;
-    gap: 8px;
-    overflow: visible;
+    padding-inline: 0.95em;
   }
   .panel-who + .tabs .tab {
-    flex: 1 0 auto;
     min-height: 48px;
+    padding-inline: 1.1em;
     font-size: 1.0625rem;
-  }
-  .group-chips {
-    flex-wrap: nowrap;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 4px var(--gutter) 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .group-chips .chip {
-    flex: none;
   }
   .filters-open {
     display: block;
+    margin-top: 10px;
   }
   .filters {
     display: none;

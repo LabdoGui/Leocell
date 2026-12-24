@@ -25,13 +25,12 @@ export function Products() {
   const [labels, setLabels] = useState<Product[]>([]);
 
   const words = slugify(query).split("-").filter(Boolean);
-  const rows = data.products.flatMap((p) =>
-    group === all || (p.kind === "accessory" ? extras : p.brand) === group
-      ? [...p.variants]
-          .sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0))
-          .map((v) => ({ p, v, name: variantName(p, v) }))
-          .filter((r) => words.every((w) => slugify(`${p.brand} ${r.name}`).includes(w)) && (!empty || r.v.stock === 0))
-      : [],
+  const inside = (g: string) => data.products.filter((p) => g === all || (p.kind === "accessory" ? extras : p.brand) === g);
+  const rows = inside(group).flatMap((p) =>
+    [...p.variants]
+      .sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0))
+      .map((v) => ({ p, v, name: variantName(p, v) }))
+      .filter((r) => words.every((w) => slugify(`${p.brand} ${r.name}`).includes(w)) && (!empty || r.v.stock === 0)),
   );
   const listed = [...new Set(rows.map((r) => r.p))];
   const missing = data.products.reduce((n, p) => n + p.variants.filter((v) => v.stock === 0).length, 0);
@@ -68,7 +67,7 @@ export function Products() {
       <div className="manage-bar">
         <div className="search">
           <label htmlFor="busca">Procurar</label>
-          <input id="busca" type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+          <input id="busca" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="iPhone 13, película, carregador" autoComplete="off" />
         </div>
         <div className="manage-do">
           <button type="button" className="btn btn-green" onClick={() => setEditing("new")}>
@@ -83,7 +82,9 @@ export function Products() {
         {[all, ...brandsOf(data.products), extras].map((g) => (
           <label key={g} className="chip">
             <input type="radio" name="grupo" checked={g === group} onChange={() => setGroup(g)} />
-            <span>{g}</span>
+            <span>
+              {g} ({inside(g).length})
+            </span>
           </label>
         ))}
         <label className="chip">

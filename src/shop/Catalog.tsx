@@ -104,8 +104,8 @@ export function Catalog() {
 
   const goods = accessories.filter((a) => said(`${a.kind} ${a.name}`) && a.price <= limits[limit] && (!here || a.stock > 0) && (tab !== deals || a.was));
   const isExtras = tab === extras;
-  // a busca por "película" em Todos também encontra acessórios
-  const alsoGoods = tab === deals || (tab === all && words.length > 0) ? goods : [];
+  // em Todos, os acessórios vêm depois dos aparelhos; armazenamento e estado são filtros só de aparelho
+  const alsoGoods = tab === deals || (tab === all && (words.length > 0 || (used === null && !gbs.length))) ? goods : [];
   const count = isExtras ? goods.length : list.length + alsoGoods.length;
   const filtered = used !== null || gbs.length > 0 || limit < limits.length - 1 || here || query !== "";
   const clear = () => {

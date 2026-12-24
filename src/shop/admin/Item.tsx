@@ -61,6 +61,7 @@ function Detail({ stock, p, v, go, onClose, onEdit }: Omit<Props, "sku"> & { p: 
     ["Tema", v.attrs?.theme],
     ["Recursos", v.attrs?.features?.join(", ")],
     ["Marca", [v.attrs?.maker, v.attrs?.line].filter(Boolean).join(" ")],
+    ["Procedência", v.attrs?.origin],
     ["Fornecedor", [d?.supplier, d?.supplier_ref].filter(Boolean).join(", ")],
     ["Código da embalagem", d?.package_code],
     ["Estoque mínimo", d?.min_stock ?? null],

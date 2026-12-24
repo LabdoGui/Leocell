@@ -8,9 +8,9 @@ Campo sem fonte fica ausente e aparece aqui como pendente: nunca vira zero nem �
 | Marca | Modelos | Campos confirmados | Campos pendentes | Cobertura |
 | --- | --- | --- | --- | --- |
 | Apple | 33 | 938 | 179 | 84% |
-| Samsung | 11 | 288 | 83 | 78% |
-| Motorola | 11 | 299 | 72 | 81% |
-| Xiaomi | 7 | 178 | 61 | 74% |
+| Samsung | 15 | 390 | 113 | 78% |
+| Motorola | 15 | 405 | 98 | 81% |
+| Xiaomi | 12 | 297 | 113 | 72% |
 
 ## Fontes consultadas
 
@@ -21,9 +21,9 @@ Campo sem fonte fica ausente e aparece aqui como pendente: nunca vira zero nem �
 - Loja oficial, Samsung Brasil: 35 modelos
 - Página do produto, Samsung Brasil: 4 modelos
 - Página para empresas, Samsung Brasil: 13 modelos
-- Loja oficial, Motorola Brasil: 20 modelos
+- Loja oficial, Motorola Brasil: 27 modelos
 - Site oficial, Xiaomi Global: 4 modelos
-- Site oficial, Xiaomi Brasil: 3 modelos
+- Site oficial, Xiaomi Brasil: 10 modelos
 
 A data de cada consulta e o endereço estão no campo `sources` de cada modelo.
 
@@ -475,7 +475,7 @@ Região BR · 3 campos confirmados, 34 pendentes · 0 combinações de memória 
 - **Ano de lançamento, Sistema de lançamento, Tela, Tamanho da tela, Resolução, Taxa de atualização, Processador, RAM virtual, Cartão de memória, Câmeras traseiras, Estabilização, Zoom óptico, Vídeo, Câmera frontal, Vídeo da frontal, Bateria típica, Autonomia declarada, Recarga por cabo (aparelho), Carregador na caixa, Recarga sem fio, Conector, Chip físico, eSIM, NFC, Bluetooth, Wi-Fi, Biometria, Dimensões, Peso, Resistência, RAM física, Capacidades, Cor × capacidade confirmada**: Só a versão 4G (SM-A075M) está na loja oficial. A ficha do 5G ainda não foi confirmada.
 - **Código do fabricante**: O suporte da Samsung Brasil tem o SM-A076M/DS, sem dizer o nome comercial. Confira na caixa.
 
-### Galaxy A07 (fora do catálogo, só para preenchimento)
+### Galaxy A07
 
 Região BR · 27 campos confirmados, 6 pendentes · 6 combinações de memória e cor confirmadas
 
@@ -484,17 +484,18 @@ Região BR · 27 campos confirmados, 6 pendentes · 6 combinações de memória 
 - **eSIM**: A tabela da Samsung lista só nano-SIM e não cita eSIM.
 - **NFC**: A tabela da Samsung não cita NFC neste modelo.
 
-### Galaxy A08 (fora do catálogo, só para preenchimento)
+### Galaxy A08
 
-Região BR · 22 campos confirmados, 11 pendentes · 6 combinações de memória e cor confirmadas
+Região BR · 21 campos confirmados, 12 pendentes · 6 combinações de memória e cor confirmadas
 
 - **Ano de lançamento, Vídeo da frontal, Autonomia declarada, Recarga sem fio, Chip físico, eSIM, NFC**: A fonte consultada não informa.
 - **Taxa de atualização**: A página da loja oficial não informa a taxa de atualização.
 - **Zoom óptico**: A fonte informa só o zoom digital.
 - **Recarga por cabo (aparelho)**: A fonte diz só que aceita carga rápida, sem a potência.
 - **Conector**: A fonte não informa o conector.
+- **Rede móvel**: A loja da Samsung escreve 5G, mas o processador Helio G99 só alcança 4G. Conferir na caixa.
 
-### Galaxy A17 (fora do catálogo, só para preenchimento)
+### Galaxy A17
 
 Região BR · 25 campos confirmados, 8 pendentes · 6 combinações de memória e cor confirmadas
 
@@ -505,7 +506,7 @@ Região BR · 25 campos confirmados, 8 pendentes · 6 combinações de memória 
 - **eSIM**: A fonte não cita eSIM neste modelo.
 - **Wi-Fi**: A fonte confirma Wi-Fi, mas não diz o padrão.
 
-### Galaxy A26 5G (fora do catálogo, só para preenchimento)
+### Galaxy A26 5G
 
 Região BR · 29 campos confirmados, 4 pendentes · 3 combinações de memória e cor confirmadas
 
@@ -668,6 +669,48 @@ Região BR · 24 campos confirmados, 9 pendentes · 6 combinações de memória 
 - **Recarga sem fio**: A fonte não cita carga sem fio na ficha.
 - **eSIM**: A fonte não cita eSIM neste modelo.
 
+### Motorola Edge 60 Fusion
+
+Região BR · 28 campos confirmados, 5 pendentes · 3 combinações de memória e cor confirmadas
+
+- **Ano de lançamento, Autonomia declarada**: A fonte consultada não informa.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Recarga por cabo (aparelho)**: A fonte informa o carregador da caixa, não o limite do aparelho.
+- **Recarga sem fio**: A fonte não cita carga sem fio na ficha.
+
+### Moto G Max 5G
+
+Região BR · 28 campos confirmados, 5 pendentes · 2 combinações de memória e cor confirmadas
+
+- **Ano de lançamento, Autonomia declarada**: A fonte consultada não informa.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Recarga por cabo (aparelho)**: A fonte informa o carregador da caixa, não o limite do aparelho.
+- **Recarga sem fio**: A fonte não cita carga sem fio na ficha.
+
+### Moto G37 5G
+
+Região BR · 26 campos confirmados, 7 pendentes · 7 combinações de memória e cor confirmadas
+
+- **Ano de lançamento, Autonomia declarada**: A fonte consultada não informa.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Recarga por cabo (aparelho)**: A fonte informa o carregador da caixa, não o limite do aparelho.
+- **Recarga sem fio**: A fonte não cita carga sem fio na ficha.
+- **Tela**: A fonte não diz a tecnologia da tela.
+- **Estabilização**: A fonte não cita estabilização óptica.
+
+### Moto G06
+
+Região BR · 24 campos confirmados, 9 pendentes · 12 combinações de memória e cor confirmadas
+
+- **Ano de lançamento, Autonomia declarada**: A fonte consultada não informa.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Recarga por cabo (aparelho)**: A fonte informa o carregador da caixa, não o limite do aparelho.
+- **Recarga sem fio**: A fonte não cita carga sem fio na ficha.
+- **Tela**: A fonte não diz a tecnologia da tela.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+
 ## Xiaomi
 
 ### Poco F8 Pro
@@ -769,3 +812,106 @@ Região Global · 22 campos confirmados, 13 pendentes · 2 combinações de mem�
 - **Wi-Fi**: A fonte cita 2,4 e 5 GHz, sem o padrão.
 - **Código do fabricante**: O código do fabricante não está na página.
 - **Cor × capacidade confirmada**: A versão vendida no Brasil ainda não foi confirmada.
+
+### Poco X7 Pro
+
+Região BR · 25 campos confirmados, 9 pendentes · 3 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Cartão de memória**: A fonte não cita cartão de memória.
+- **Resistência**: A fonte não cita certificação de resistência.
+
+### Redmi Note 14 5G
+
+Região BR · 27 campos confirmados, 7 pendentes · 3 combinações de memória e cor confirmadas
+
+> Versão 5G. O Redmi Note 14 sem 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+
+### Redmi Note 14
+
+Região BR · 25 campos confirmados, 9 pendentes · 3 combinações de memória e cor confirmadas
+
+> Versão 4G. O Redmi Note 14 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **NFC**: A fonte não cita NFC neste modelo.
+
+### Poco C75
+
+Região BR · 22 campos confirmados, 13 pendentes · 2 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **Tela**: A fonte não diz a tecnologia da tela.
+- **RAM virtual**: A fonte só publica a soma com a RAM física (até 16 GB).
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+- **Wi-Fi**: A fonte cita 2,4 e 5 GHz, sem o padrão.
+
+### Redmi A3
+
+Região BR · 20 campos confirmados, 14 pendentes · 2 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio, Peso**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **Tela**: A fonte não diz a tecnologia da tela.
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+- **Wi-Fi**: A fonte cita 2,4 e 5 GHz, sem o padrão.
+- **NFC**: A fonte não cita NFC neste modelo.
+
+### Redmi Note 15 5G (fora do catálogo, só para preenchimento)
+
+Região BR · 25 campos confirmados, 9 pendentes · 2 combinações de memória e cor confirmadas
+
+> Versão 5G. O Redmi Note 15 sem 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Tamanho da tela**: A página brasileira escreve 6,67″, mas a resolução e as medidas são as do Poco M8 5G, de 6,77″. Conferir na caixa.
+
+### Poco M8 5G (fora do catálogo, só para preenchimento)
+
+Região BR · 25 campos confirmados, 9 pendentes · 2 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Recarga sem fio**: A fonte consultada não informa.
+- **Autonomia declarada**: A fonte não informa.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.

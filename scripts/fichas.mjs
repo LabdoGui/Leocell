@@ -1,4 +1,4 @@
-// A partir de public/fichas.json gera a migração das fichas e o relatório docs/fichas-tecnicas.md: npm run fichas
+// A partir de public/fichas.json gera a migração das fichas novas e o relatório docs/fichas-tecnicas.md: npm run fichas
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
@@ -9,11 +9,66 @@ const root = new URL("../", import.meta.url);
 const text = readFileSync(new URL("public/fichas.json", root), "utf8").trim();
 const list = JSON.parse(text);
 
+/*
+  As primeiras fichas já estão no banco da loja: aquele arquivo não muda mais.
+  O que veio depois sai em outra migração, com os aparelhos que entraram no catálogo junto.
+*/
+const lote = "supabase/migrations/20261224180000_custo_beneficio.sql";
+const sent = new Set(JSON.parse(readFileSync(new URL("supabase/migrations/20261224120100_fichas.sql", root), "utf8").match(/\$fichas\$([\s\S]*)\$fichas\$/)[1]).map((m) => m.id));
+// prettier-ignore
+const joined = [
+  "galaxy-a26-5g", "galaxy-a17", "galaxy-a08", "galaxy-a07",
+  "motorola-edge-60-fusion", "moto-g-max-5g", "moto-g37-5g", "moto-g06",
+  "poco-x7-pro", "redmi-note-14-5g", "redmi-note-14", "poco-c75", "redmi-a3",
+];
+const lit = (v) => (v === null ? "null" : typeof v === "string" ? `'${v.replaceAll("'", "''")}'` : String(v));
+const values = (rows) => rows.map((r) => `  (${r.map(lit).join(", ")})`).join(",\n");
+const cols = ["id", "kind", "brand", "name", "note", "glyph", "sub", "tier", "inches", "mp", "mah", "net", "used", "folds"];
+// cada um entra logo depois do aparelho que já estava antes dele na vitrine
+let before = null;
+let step = 0;
+const rows = [];
+for (const p of starting.filter((p) => p.kind === "phone")) {
+  if (joined.includes(p.id)) rows.push({ p, before, step: ++step });
+  else [before, step] = [p.id, 0];
+}
+if (rows.length !== joined.length) throw new Error("Há aparelho do lote que não está em src/lib/catalog.ts.");
+const wrong = list.find((m) => m.id === "galaxy-a08").pending.network;
+
 writeFileSync(
-  new URL("supabase/migrations/20261224120100_fichas.sql", root),
-  `-- Fichas de fábrica verificadas, geradas de public/fichas.json por scripts/fichas.mjs.
--- Repetir é seguro: só entra o que falta; valor já existente não é trocado.
-select private.load_models($fichas$${text}$fichas$);
+  new URL(lote, root),
+  `-- Aparelhos de custo-benefício e as fichas deles. Gerado por scripts/fichas.mjs, de public/fichas.json e src/lib/catalog.ts.
+-- Repetir é seguro: aparelho que a loja já tem, com o preço e o saldo dela, não muda.
+select private.load_models($fichas$[
+${list
+  .filter((m) => !sent.has(m.id))
+  .map((m) => JSON.stringify(m))
+  .join(",\n")}
+]$fichas$);
+
+-- a ficha do Galaxy A08 dizia 5G, como a página da loja oficial, mas o processador só alcança 4G
+update public.model_evidence e set pending = pending || jsonb_build_object('network', ${lit(wrong)})
+where model_id = 'galaxy-a08' and exists (select 1 from public.phone_models m where m.id = e.model_id and m.specs ->> 'network' = '5G');
+update public.phone_models set specs = specs - 'network' where id = 'galaxy-a08' and specs ->> 'network' = '5G';
+
+-- num banco vazio, quem traz os aparelhos é a carga inicial (supabase/seed.sql)
+with novo (${cols.join(", ")}, depois_de, passo) as (values
+${values(rows.map(({ p, before, step }) => [...cols.map((c) => p[c]), before, step]))}
+), entrou as (
+  insert into public.products (${cols.join(", ")}, position)
+  select ${cols.map((c) => `n.${c}`).join(", ")}, coalesce((select position from public.products where id = n.depois_de), (select max(position) from public.products)) + n.passo
+  from novo n where exists (select 1 from public.products)
+  on conflict (id) do nothing returning id
+)
+insert into public.variants (product_id, sku, gb, price, stock)
+select v.product_id, v.sku, v.gb, v.price, case when coalesce((select demo from public.settings), true) then v.stock else 0 end
+from (values
+${values(rows.flatMap(({ p }) => p.variants.map((v) => [p.id, v.sku, v.gb, v.price, v.stock])))}
+) v (product_id, sku, gb, price, stock) join entrou e on e.id = v.product_id
+on conflict (sku) do nothing;
+
+-- o saldo fictício fica marcado como demonstração, a identificar, como o dos outros aparelhos
+select private.adopt_stock();
 `,
 );
 

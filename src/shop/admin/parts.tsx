@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { slugify, type Kind } from "@/lib/catalog";
+import { similar, slugify, type Kind } from "@/lib/catalog";
 import { pickModel } from "@/lib/find";
 import { fields, type Attrs } from "@/lib/goods";
 import { Failure, type Fit, type Model, type Movement } from "./backend";
@@ -212,19 +212,30 @@ export function KindFields({ stock, kind, attrs, onChange, advanced }: { stock: 
       <div className="fields">
         {shown
           .filter((f) => !f.many)
-          .map((f) => (
-            <PickField
-              key={f.key}
-              label={f.label}
-              hint={f.hint}
-              required={f.required}
-              list={list.used(kind, f.key)}
-              value={(attrs[f.key] as string) ?? ""}
-              onChange={(v) => set(f.key, v)}
-              maxLength={60}
-              placeholder={f.required ? undefined : "opcional"}
-            />
-          ))}
+          .map((f) =>
+            f.fixed ? (
+              <SelectField key={f.key} label={f.label} hint={f.hint} value={(attrs[f.key] as string) ?? ""} onChange={(v) => set(f.key, v)}>
+                <option value="">Não informar</option>
+                {f.options!.map((o) => (
+                  <option key={o} value={o}>
+                    {o === similar ? "Similar (paralelo)" : o}
+                  </option>
+                ))}
+              </SelectField>
+            ) : (
+              <PickField
+                key={f.key}
+                label={f.label}
+                hint={f.hint}
+                required={f.required}
+                list={list.used(kind, f.key)}
+                value={(attrs[f.key] as string) ?? ""}
+                onChange={(v) => set(f.key, v)}
+                maxLength={60}
+                placeholder={f.required ? undefined : "opcional"}
+              />
+            ),
+          )}
       </div>
       {shown
         .filter((f) => f.many)

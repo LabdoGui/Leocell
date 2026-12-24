@@ -14,7 +14,27 @@ import type { Specs } from "./specs";
  * e o tamanho da tela, em escala.
  */
 export const brands = ["Apple", "Samsung", "Motorola", "Xiaomi"] as const;
-export type Brand = (typeof brands)[number];
+/**
+ * O que não é de uma marca original (o paralelo) tem lugar próprio: nunca aparece com o nome da marca imitada.
+ * Em aparelho vale como marca; em acessório, como procedência (src/lib/goods.ts).
+ */
+export const similar = "Similar";
+/** Marcas do cadastro. A que a loja escrever em "Outra marca" entra na lista sozinha. */
+export const makers: [group: string, names: string[]][] = [
+  ["Mais procuradas", [...brands, "Realme", "Infinix", "Tecno", "Oppo", "Honor", "Jovi", "Positivo", "Multi", "Nokia"]],
+  [
+    "Outras marcas",
+    // prettier-ignore
+    [
+      "Alcatel", "Asus", "BlackBerry", "Blackview", "Blu", "BQ", "Cat", "CMF", "Coolpad", "Cubot", "DL", "Doogee", "Energizer", "Essential", "Fairphone", "Gionee",
+      "Google", "Hisense", "HMD", "Hotwav", "HTC", "Huawei", "iQOO", "Itel", "Lava", "LeEco", "Lenovo", "LG", "Meizu", "Micromax", "Microsoft", "Nothing", "Nubia", "Obabox",
+      "OnePlus", "Oukitel", "Palm", "Panasonic", "Philco", "Philips", "Quantum", "Razer", "RedMagic", "Sharp", "Sony", "TCL", "Ulefone", "Umidigi", "Vaio", "Vertu", "vivo",
+      "Wiko", "ZTE",
+    ],
+  ],
+];
+/** linha que as pessoas chamam de marca: o cadastro fica na marca certa */
+export const lineOf: Record<string, string> = { Redmi: "Xiaomi", Poco: "Xiaomi", iPhone: "Apple", Galaxy: "Samsung", Moto: "Motorola", Pixel: "Google", Multilaser: "Multi" };
 export type Tier = "base" | "plus" | "pro" | "max";
 
 /** price é o que vale hoje; was, o preço cheio, só existe durante a oferta */
@@ -87,7 +107,7 @@ export const slugify = (s: string) =>
     .replace(/^-|-$/g, "");
 export const storage = (gb: number) => (gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`);
 
-const make = (brand: Brand, used: boolean, rows: Row[]): Start[] =>
+const make = (brand: string, used: boolean, rows: Row[]): Start[] =>
   rows.map(([name, glyph, sub, tier, inches, mp, mah, net, v]) => {
     const slug = slugify(name);
     return {
@@ -732,6 +752,23 @@ export const phones: Start[] = [
         [256, 2749, 4],
       ],
     ],
+    ["Galaxy A26 5G", "A26", "", "pro", 6.7, 50, 5000, "5G", [[256, 2399, 3]]],
+    [
+      "Galaxy A17",
+      "A17",
+      "4G",
+      "max",
+      6.7,
+      50,
+      5000,
+      "4G",
+      [
+        [128, 1499, 6],
+        [256, 2099, 3],
+      ],
+    ],
+    ["Galaxy A08", "A08", "", "base", 6.7, 50, 6000, "4G", [[128, 1399, 6]]],
+    ["Galaxy A07", "A07", "4G", "pro", 6.7, 50, 5000, "4G", [[128, 1099, 8]]],
     [
       "Galaxy A07 5G",
       "A07",
@@ -779,6 +816,8 @@ export const phones: Start[] = [
       ],
     ],
     ["Motorola Edge 70 Fusion", "70", "Edge Fusion", "plus", 6.8, 50, 5200, "5G", [[256, 2219, 4]]],
+    ["Motorola Edge 60 Fusion", "60", "Edge Fusion", "pro", 6.7, 50, 5200, "5G", [[256, 2439, 3]]],
+    ["Moto G Max 5G", "G", "Max", "max", 6.8, 200, 5200, "5G", [[256, 2779, 2]]],
     ["Moto G86 5G", "G86", "", "pro", 6.7, 50, 5200, "5G", [[256, 2219, 3]]],
     ["Moto G77", "G77", "", "base", 6.8, 108, null, "5G", [[256, 2439, 3]]],
     [
@@ -811,6 +850,20 @@ export const phones: Start[] = [
       ],
     ],
     [
+      "Moto G37 5G",
+      "G37",
+      "",
+      "max",
+      6.7,
+      50,
+      5200,
+      "5G",
+      [
+        [64, 999, 5],
+        [128, 1099, 6],
+      ],
+    ],
+    [
       "Moto G17",
       "G17",
       "",
@@ -822,6 +875,21 @@ export const phones: Start[] = [
       [
         [128, 1099, 6],
         [256, 1329, 4],
+      ],
+    ],
+    [
+      "Moto G06",
+      "G06",
+      "",
+      "base",
+      6.9,
+      50,
+      5200,
+      "4G",
+      [
+        [64, 779, 8],
+        [128, 999, 7],
+        [256, 1199, 4],
       ],
     ],
   ]),
@@ -844,8 +912,13 @@ export const phones: Start[] = [
       ],
     ],
     ["Redmi Note 15", "15", "Note", "base", 6.8, 108, 6000, "4G", [[256, 2799, 5]]],
+    ["Poco X7 Pro", "X7", "Pro", "max", 6.67, 50, 6000, "5G", [[256, 2399, 3]]],
+    ["Redmi Note 14 5G", "14", "Note 5G", "pro", 6.67, 108, 5110, "5G", [[256, 1889, 5]]],
+    ["Redmi Note 14", "14", "Note", "plus", 6.67, 108, 5500, "4G", [[256, 1519, 6]]],
     ["Redmi 15C", "15C", "", "plus", 6.9, 50, 6000, "4G", [[256, 1899, 6]]],
     ["Poco C85", "C85", "", "base", 6.9, 50, 6000, "4G", [[256, 1899, 4]]],
+    ["Poco C75", "C75", "", "plus", 6.88, 50, 5160, "4G", [[256, 1139, 6]]],
+    ["Redmi A3", "A3", "", "base", 6.71, 8, 5000, "4G", [[128, 899, 8]]],
   ]),
 ];
 

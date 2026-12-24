@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { brands, condition, kinds, money, slugify, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
+import { brands, condition, kinds, money, similar, slugify, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
 import { designFits, matches, pickModel, words } from "@/lib/find";
+import { isSimilar } from "@/lib/goods";
 import { useKiosk } from "@/lib/kiosk";
 import { locate } from "@/lib/links";
 import { configName, dateBr } from "@/lib/product";
@@ -107,7 +108,7 @@ export function Catalog() {
           v.from <= limits[limit] &&
           (!here || v.stock > 0 || v.pending) &&
           (tab !== deals || v.was) &&
-          matches(`${p.brand} ${p.name} ${condition(p)} ${configName(v)} ${v.sku}`, wanted),
+          matches(`${p.brand} ${p.brand === similar ? "paralelo" : ""} ${p.name} ${condition(p)} ${configName(v)} ${v.sku}`, wanted),
       );
       return v.length
         ? [{ p, deal: v.some((x) => x.was), v: v.reduce((a, b) => (b.from < a.from ? b : a)), stock: v.reduce((n, x) => n + x.stock, 0), pending: v.some((x) => x.pending) }]
@@ -123,7 +124,7 @@ export function Catalog() {
     if (a.price > limits[limit] || (here && a.stock <= 0 && !a.pending) || (tab === deals && !a.was)) return false;
     if (tab === extras && model && !a.fits.some((f) => f.id === model)) return false;
     if (tab === extras && design && !designFits(design, a.attrs)) return false;
-    const text = `${a.kind} ${a.name} ${a.note} ${a.color ?? ""} ${a.attrs.features?.join(" ") ?? ""} ${a.sku}`;
+    const text = `${a.kind} ${a.name} ${a.note} ${a.color ?? ""} ${a.attrs.features?.join(" ") ?? ""} ${isSimilar(a) ? "similar paralelo" : ""} ${a.sku}`;
     if (!asked.ids.length) return matches(text, wanted);
     // modelo exato na busca: só o que tem encaixe confirmado nele; genérico só aparece se o resto da busca pedir por ele
     return a.fits.length

@@ -23,6 +23,26 @@ O preço oficial costuma ficar bem acima do que o varejo cobra pela internet, pr
 | Motorola | motorola.com.br | lida na loja em 24/12/2026. Moto G35 5G e G77 estavam esgotados: vale o último preço mostrado |
 | Xiaomi | preço oficial noticiado por Tecnoblog, TechTudo, MobileBit e Mundo Conectado | a loja mibrasil.com.br não abriu para leitura, e os valores da busca não tinham data |
 
+## Custo-benefício
+
+Entraram depois, a pedido da loja, em 24/12/2026.
+
+| Produto | Preço usado | De onde |
+| --- | --- | --- |
+| Galaxy A08 128 GB, A17 128 e 256 GB | 1.399, 1.499 e 2.099 | loja da Samsung, à venda |
+| Galaxy A07 128 GB, A26 5G 256 GB | 1.099 e 2.399 | loja da Samsung, esgotados: último preço mostrado |
+| Moto G06 64, 128 e 256 GB | 779, 999 e 1.199 | loja da Motorola, à venda |
+| Moto G37 5G 64 e 128 GB | 999 e 1.099 | loja da Motorola, à venda |
+| Moto G Max 5G, Edge 60 Fusion | 2.779 e 2.439 | loja da Motorola, à venda |
+| Redmi A3 128 GB, Redmi Note 14 256 GB, Redmi Note 14 5G 256 GB, Poco X7 Pro 256 GB | 899, 1.519, 1.889 e 2.399 | **varejo**: preço parcelado em anúncios do Magalu, sem data na página |
+| Poco C75 256 GB | 1.139 | **varejo**: menor preço no comparador Zoom, sem data na página |
+
+Não foi encontrado preço oficial publicado para os cinco da Xiaomi. Como o varejo cobra bem menos que o preço oficial de lançamento, eles ficam mais em conta que os Xiaomi que já estavam aqui: o Redmi Note 15, por exemplo, segue o oficial (R$ 2.799).
+
+O Galaxy A08 aparece como 5G na loja da Samsung, mas o processador dele (Helio G99) só alcança 4G. O site mostra 4G; confira na caixa.
+
+As fichas do Redmi Note 15 5G e do Poco M8 5G também foram carregadas, sem pôr os aparelhos à venda: ao cadastrar um deles, os dados já vêm preenchidos.
+
 ## Sem preço oficial: conferir primeiro
 
 | Produto | O que foi usado |

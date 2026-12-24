@@ -92,7 +92,7 @@ export function rowsOf(p: StockProduct, stock: StockData): Row[] {
         held: heldOf(v),
         low: d?.min_stock != null && v.stock <= d.min_stock,
         places,
-        text: `${codes} ${name} ${note} ${v.attrs?.printCode ?? ""} ${v.attrs?.theme ?? ""} ${v.attrs?.features?.join(" ") ?? ""} ${places.map(place).join(" ")}`,
+        text: `${codes} ${name} ${note} ${v.attrs?.printCode ?? ""} ${v.attrs?.theme ?? ""} ${v.attrs?.origin ?? ""} ${v.attrs?.features?.join(" ") ?? ""} ${places.map(place).join(" ")}`,
       },
     ];
   });

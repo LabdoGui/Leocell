@@ -1,7 +1,8 @@
-import { slugify, type Art, type Kind } from "./catalog";
+import { similar, slugify, type Art, type Kind } from "./catalog";
 
 /** O que descreve a mercadoria. Fornecedor, custo e notas ficam em outra tabela, só da equipe. */
 export type Attrs = {
+  origin?: string;
   maker?: string;
   line?: string;
   style?: string;
@@ -16,7 +17,23 @@ export type Attrs = {
   features?: string[];
 } & { [k: string]: string | string[] | undefined };
 
-export type Field = { key: string; label: string; options?: string[]; hint?: string; required?: boolean; many?: boolean; advanced?: boolean };
+/** fixed: só as opções da lista, sem escrever outra */
+export type Field = { key: string; label: string; options?: string[]; hint?: string; required?: boolean; many?: boolean; advanced?: boolean; fixed?: boolean };
+
+const origin: Field = {
+  key: "origin",
+  label: "Original ou similar",
+  options: ["Original", similar],
+  hint: "Similar é o paralelo: feito por outro fabricante. O cliente vê esta informação.",
+  fixed: true,
+};
+/** no cadastro simples, sem variações, a procedência é o começo da descrição: "Similar. 1 m, trançado" */
+export const splitOrigin = (note: string) => {
+  const m = /^(Original|Similar)(?:\. |$)/.exec(note);
+  return { origin: m?.[1] ?? "", rest: m ? note.slice(m[0].length) : note };
+};
+export const isSimilar = (a: { attrs: Attrs; note: string }) => (a.attrs.origin ?? splitOrigin(a.note).origin) === similar;
+export const joinOrigin = (origin: string, rest: string) => [origin, rest].filter(Boolean).join(". ");
 
 /** Listas de partida. O que a loja digitar de novo entra na lista sozinho, sem repetir por acento ou maiúscula. */
 export const colors = [
@@ -58,6 +75,7 @@ export const fields: Record<Kind, { fits: boolean; sku: string; list: Field[] }>
         options: ["Proteção de câmera", "Cantos reforçados", "Anel", "Suporte", "Cordão", "Ímã", "MagSafe confirmado"],
         hint: "Ter ímã não garante MagSafe: marque só se a embalagem ou o fabricante confirmam.",
       },
+      origin,
       { key: "maker", label: "Marca da capa", advanced: true },
       { key: "line", label: "Linha", advanced: true },
     ],
@@ -69,6 +87,7 @@ export const fields: Record<Kind, { fits: boolean; sku: string; list: Field[] }>
       { key: "style", label: "Tipo", options: ["Vidro", "Vidro 3D", "Privacidade", "Hidrogel", "Câmera"], required: true },
       { key: "coverage", label: "Cobertura", options: ["Tela inteira", "Parte plana", "Tela externa", "Lentes"] },
       { key: "finish", label: "Acabamento", options: ["Brilhante", "Fosco"] },
+      origin,
       { key: "maker", label: "Marca", advanced: true },
     ],
   },
@@ -80,11 +99,12 @@ export const fields: Record<Kind, { fits: boolean; sku: string; list: Field[] }>
       { key: "length", label: "Comprimento", options: ["1 m", "1,5 m", "2 m", "3 m"] },
       { key: "ports", label: "Portas", options: ["1 USB-C", "2 USB-C", "1 USB-C e 1 USB-A", "1 USB-A", "2 USB-A"] },
       { key: "power", label: "Potência", options: ["18 W", "20 W", "25 W", "30 W", "45 W", "65 W"] },
+      origin,
       { key: "maker", label: "Marca", advanced: true },
     ],
   },
-  Áudio: { fits: false, sku: "ACE-", list: [{ key: "maker", label: "Marca" }] },
-  Outros: { fits: false, sku: "ACE-", list: [{ key: "maker", label: "Marca" }] },
+  Áudio: { fits: false, sku: "ACE-", list: [{ key: "maker", label: "Marca" }, origin] },
+  Outros: { fits: false, sku: "ACE-", list: [{ key: "maker", label: "Marca" }, origin] },
 };
 
 /** desenho usado enquanto não há foto */

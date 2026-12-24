@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "bake": "node scripts/bake.mjs",
     "seed": "node scripts/seed.mjs",
-    "test:banco": "node --test supabase/tests/acesso.test.mjs"
+    "test:site": "node --test tests/*.test.mjs",
+    "test:tela": "node --test --test-concurrency=1 tests/tela/*.test.mjs",
+    "test:banco": "node --test --test-concurrency=1 supabase/tests/*.test.mjs",
+    "fichas": "node scripts/fichas.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -26,15 +26,27 @@ const call = (path: string, init?: RequestInit) =>
   fetch(`${site.db.url}/rest/v1/${path}`, { ...init, headers: { apikey: site.db.key, "content-type": "application/json" }, signal: AbortSignal.timeout(12_000) });
 const get = async (path: string) => {
   const r = await call(path);
-  if (!r.ok) throw new Error(`${r.status} em ${path}`);
+  if (!r.ok) throw Object.assign(new Error(`${r.status} em ${path}`), { status: r.status });
   return r.json();
 };
+
+/** o público recebe só estes campos; IMEI, custo, fornecedor e notas nem têm permissão de leitura no banco */
+const wanted = {
+  product: "id,kind,brand,name,note,art,glyph,sub,tier,inches,mp,mah,net,used,folds,warranty_days,position,model_id",
+  variant: "sku,gb,ram,color,price,stock,offer_price,offer_until,active,attrs,photos,pending",
+  unit: "code,condition,price,photos,included,warranty_days,battery,battery_state,battery_on,cycles,marks,checks,parts,repairs,note",
+  settings: "installments,interest,warranty_new,warranty_used,warranty_accessory,demo",
+};
+const full = `products?select=${wanted.product},phone_models(name,region,capacities,specs),variants(${wanted.variant},variant_fits(model_id,phone_models(name)),units(${wanted.unit}))&order=position,id`;
+/** banco que ainda não recebeu a migração do estoque: o catálogo abre como antes */
+const legacy = "products?select=*,variants(*)&order=position,id";
+const getProducts = () => get(full).catch((e) => (e.status === 400 ? get(legacy) : Promise.reject(e)));
 
 export async function reload() {
   asked = Date.now();
   if (now.status === "offline") put(waiting);
   try {
-    const [products, settings] = await Promise.all([get("products?select=*,variants(*)&order=position,id"), get("settings?select=*")]);
+    const [products, settings] = await Promise.all([getProducts(), get(`settings?select=${wanted.settings}`)]);
     put({ status: "live", products, settings: settings[0] });
   } catch {
     // quem já tinha o catálogo na tela continua com ele

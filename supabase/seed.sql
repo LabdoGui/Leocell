@@ -252,3 +252,6 @@ insert into public.variants (product_id, sku, gb, price, stock, offer_price, off
   ('caixa-de-som-bluetooth', 'caixa-de-som-bluetooth', null, 149.9, 6, null, null, true),
   ('suporte-veicular', 'suporte-veicular', null, 49.9, 16, null, null, true),
   ('cartao-de-memoria-128-gb', 'cartao-de-memoria-128-gb', null, 79.9, 11, null, null, true);
+
+-- liga os celulares às fichas e leva o saldo acima para o lugar certo (capinhas e celulares: a classificar)
+select private.adopt_stock();

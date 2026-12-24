@@ -689,6 +689,154 @@ html[data-modal] {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* foto da mercadoria no lugar do desenho */
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.sheet-stage .photo {
+  width: 100%;
+  max-height: 78dvh;
+  padding: 20px;
+}
+.item .photo {
+  border-radius: 14px;
+}
+.thumbs {
+  position: absolute;
+  bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.thumbs button {
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0006;
+  cursor: pointer;
+}
+.thumbs .photo {
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  object-fit: cover;
+}
+.thumbs [aria-pressed="true"] {
+  outline: 3px solid #97d846;
+}
+/* aviso dentro da janela: link sem saldo, item fora do site */
+.gone {
+  width: fit-content;
+  max-width: 62ch;
+  padding: 8px 14px 10px;
+  border-radius: 14px;
+  color: #11130f;
+  background: #ffd9a8;
+}
+.chip small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.chip[data-out] > span {
+  color: #c3c9c5;
+}
+.chip[data-out] input:checked + span {
+  color: #11130f;
+}
+/* aparelhos físicos, um a um */
+.units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: 10px;
+}
+.unit {
+  position: relative;
+  cursor: pointer;
+}
+.unit input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.unit > span {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: #262b29;
+}
+.unit .photo {
+  height: 96px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.unit b {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.unit small {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.unit input:checked + span {
+  box-shadow: inset 0 0 0 3px #97d846;
+}
+.unit input:focus-visible + span {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.facts {
+  display: grid;
+  gap: 0;
+  margin-top: 12px;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #ffffff1f;
+}
+.facts dt {
+  color: #c3c9c5;
+}
+.facts dd {
+  overflow-wrap: anywhere;
+}
+.spec-sheet summary,
+.more > summary,
+.history > summary {
+  min-height: 44px;
+  padding: 9px 0;
+  font-weight: 550;
+  cursor: pointer;
+}
+.spec-sheet h3 {
+  margin-top: 22px;
+}
+.spec-sheet .fine-note {
+  margin-top: 14px;
+}
+.also small {
+  display: block;
+  color: #c3c9c5;
+}
+.also .photo {
+  height: 74px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
 .plan {
   display: grid;
   gap: 12px;

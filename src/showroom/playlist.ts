@@ -16,8 +16,10 @@ const turn = <T>(list: T[], from: number, n: number) => Array.from({ length: Mat
 
 /** Aparelhos da volta: até três ofertas e, no resto, as marcas se revezando. Só o que está na loja. */
 export function choosePhones(phones: Phone[], round: number) {
-  const here = phones.filter((p) => p.variants.some((v) => v.stock > 0));
-  const deal = (p: Phone) => p.variants.some((v) => v.was && v.stock > 0);
+  const ready = phones.filter((p) => p.variants.some((v) => v.stock > 0));
+  // loja que ainda não identificou os aparelhos: mostra os que tem a confirmar, com esse aviso
+  const here = ready.length ? ready : phones.filter((p) => p.variants.some((v) => v.pending));
+  const deal = (p: Phone) => p.variants.some((v) => v.was && (v.stock > 0 || !ready.length));
   const deals = turn(here.filter(deal), round * 3, 3);
   const lines = [...new Set(here.map((p) => p.brand))].map((b) => here.filter((p) => p.brand === b && !deal(p))).filter((l) => l.length);
   const rest: Phone[] = [];
@@ -43,9 +45,10 @@ export function chooseGoods(accessories: Accessory[], round: number) {
 /** versão que vai para a tela: a oferta, ou a mais barata que está na loja */
 export function best(p: Phone): Variant {
   const here = p.variants.filter((v) => v.stock > 0);
-  const list = here.length ? here : p.variants;
+  const some = here.length ? here : p.variants.filter((v) => v.pending);
+  const list = some.length ? some : p.variants;
   const deals = list.filter((v) => v.was);
-  return (deals.length ? deals : list).reduce((a, b) => (b.price < a.price ? b : a));
+  return (deals.length ? deals : list).reduce((a, b) => (b.from < a.from ? b : a));
 }
 
 export function playlist(phones: string[], goods: string[]): Step[] {

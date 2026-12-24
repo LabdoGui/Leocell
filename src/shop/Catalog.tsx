@@ -1,13 +1,16 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { brands, condition, kinds, money, slugify, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
-import { dateBr } from "@/lib/product";
+import { designFits, matches, pickModel, words } from "@/lib/find";
 import { useKiosk } from "@/lib/kiosk";
+import { locate } from "@/lib/links";
+import { configName, dateBr } from "@/lib/product";
 import { countView, reload, useCatalog } from "@/lib/store";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Art } from "./Art";
 import { Compare } from "./Compare";
 import { Device, drawn } from "./Device";
+import { Photo } from "./Photo";
 import { AccessorySheet, PhoneSheet } from "./Sheet";
 import { ShopFooter } from "./ShopFooter";
 import { ShopHeader } from "./ShopHeader";
@@ -36,6 +39,8 @@ export function Catalog() {
   const [here, setHere] = useState(false);
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState<keyof typeof orders>("novos");
+  const [model, setModel] = useState("");
+  const [design, setDesign] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [versus, setVersus] = useState(false);
   const [open, setOpen] = useState("");
@@ -84,41 +89,64 @@ export function Catalog() {
   };
   const compare = (slug: string) => setPicked((l) => (l.includes(slug) ? l.filter((s) => s !== slug) : [...l.slice(-2), slug]));
 
-  const words = slugify(query).split("-").filter(Boolean);
-  const said = (text: string) => words.every((w) => slugify(text).includes(w));
+  const wanted = useMemo(() => words(query), [query]);
+  // aparelhos com capa ou película de encaixe confirmado, mais os da vitrine: é com eles que a busca reconhece o modelo exato
+  const fitted = useMemo(
+    () => [...new Map(accessories.flatMap((a) => a.fits.map((f) => [f.id, f] as const))).values()].sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { numeric: true })),
+    [accessories],
+  );
+  const asked = useMemo(() => pickModel(query, [...fitted, ...phones.map((p) => ({ id: p.model ?? p.slug, name: p.name }))]), [query, fitted, phones]);
 
   const list = useMemo(() => {
     const found = phones.flatMap((p) => {
       if (tab !== all && tab !== deals && p.brand !== tab) return [];
       if (used !== null && p.used !== used) return [];
-      if (!said(`${p.brand} ${p.name}`)) return [];
-      const v = p.variants.filter((v) => fits(v.gb, gbs) && v.price <= limits[limit] && (!here || v.stock > 0) && (tab !== deals || v.was));
-      return v.length ? [{ p, deal: v.some((x) => x.was), v: v.reduce((a, b) => (b.price < a.price ? b : a)), stock: v.reduce((n, x) => n + x.stock, 0) }] : [];
+      const v = p.variants.filter(
+        (v) =>
+          fits(v.gb, gbs) &&
+          v.from <= limits[limit] &&
+          (!here || v.stock > 0 || v.pending) &&
+          (tab !== deals || v.was) &&
+          matches(`${p.brand} ${p.name} ${condition(p)} ${configName(v)} ${v.sku}`, wanted),
+      );
+      return v.length
+        ? [{ p, deal: v.some((x) => x.was), v: v.reduce((a, b) => (b.from < a.from ? b : a)), stock: v.reduce((n, x) => n + x.stock, 0), pending: v.some((x) => x.pending) }]
+        : [];
     });
-    if (order === "barato") found.sort((a, b) => a.v.price - b.v.price);
-    if (order === "caro") found.sort((a, b) => b.v.price - a.v.price);
+    if (order === "barato") found.sort((a, b) => a.v.from - b.v.from);
+    if (order === "caro") found.sort((a, b) => b.v.from - a.v.from);
     if (order === "tela") found.sort((a, b) => b.p.inches - a.p.inches);
     return found;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phones, tab, used, gbs, limit, here, query, order]);
+  }, [phones, tab, used, gbs, limit, here, wanted, order]);
 
-  const goods = accessories.filter((a) => said(`${a.kind} ${a.name}`) && a.price <= limits[limit] && (!here || a.stock > 0) && (tab !== deals || a.was));
+  const goods = accessories.filter((a) => {
+    if (a.price > limits[limit] || (here && a.stock <= 0 && !a.pending) || (tab === deals && !a.was)) return false;
+    if (tab === extras && model && !a.fits.some((f) => f.id === model)) return false;
+    if (tab === extras && design && !designFits(design, a.attrs)) return false;
+    const text = `${a.kind} ${a.name} ${a.note} ${a.color ?? ""} ${a.attrs.features?.join(" ") ?? ""} ${a.sku}`;
+    if (!asked.ids.length) return matches(text, wanted);
+    // modelo exato na busca: só o que tem encaixe confirmado nele; genérico só aparece se o resto da busca pedir por ele
+    return a.fits.length
+      ? a.fits.some((f) => asked.ids.includes(f.id)) && matches(text, asked.rest.flatMap(words))
+      : asked.rest.length > 0 && matches(text, asked.rest.flatMap(words));
+  });
   const isExtras = tab === extras;
   // em Todos, os acessórios vêm depois dos aparelhos; armazenamento e estado são filtros só de aparelho
-  const alsoGoods = tab === deals || (tab === all && (words.length > 0 || (used === null && !gbs.length))) ? goods : [];
+  const alsoGoods = tab === deals || (tab === all && (wanted.length > 0 || (used === null && !gbs.length))) ? goods : [];
   const count = isExtras ? goods.length : list.length + alsoGoods.length;
-  const filtered = used !== null || gbs.length > 0 || limit < limits.length - 1 || here || query !== "";
+  const filtered = used !== null || gbs.length > 0 || limit < limits.length - 1 || here || query !== "" || (isExtras && (model !== "" || design !== ""));
   const clear = () => {
     setUsed(null);
     setGbs([]);
     setLimit(limits.length - 1);
     setHere(false);
     setQuery("");
+    setModel("");
+    setDesign("");
   };
 
-  const phone = live ? phones.find((p) => p.slug === open) : undefined;
-  const accessory = live ? accessories.find((a) => a.slug === open) : undefined;
-  const seen = (phone ?? accessory)?.slug;
+  const { phone, accessory, want } = live && open ? locate(open, phones, accessories) : { want: "" };
+  const seen = phone?.slug ?? accessory?.product;
   useEffect(() => {
     if (seen) countView(seen);
   }, [seen]);
@@ -203,6 +231,38 @@ export function Catalog() {
               </fieldset>
             </>
           )}
+          {isExtras && fitted.length > 0 && (
+            <>
+              <label className="field filter">
+                Serve no meu aparelho
+                <select value={model} onChange={(e) => setModel(e.target.value)}>
+                  <option value="">Todos os modelos</option>
+                  {fitted.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <fieldset className="filter">
+                <legend>Capinha</legend>
+                <div className="chips">
+                  {(
+                    [
+                      ["Todas", ""],
+                      ["Lisa", "Lisa"],
+                      ["Estampada", "Estampada"],
+                    ] as const
+                  ).map(([n, v]) => (
+                    <label key={n} className="chip">
+                      <input type="radio" name="desenho" checked={design === v} onChange={() => setDesign(v)} />
+                      <span>{n}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
           <fieldset className="filter">
             <legend>Estoque</legend>
             <label className="chip">
@@ -280,15 +340,16 @@ export function Catalog() {
           )}
           {live && !isExtras && list.length > 0 && (
             <ul className="rack" key={tab}>
-              {list.map(({ p, v, stock, deal }, i) => (
+              {list.map(({ p, v, stock, deal, pending }, i) => (
                 <PhoneCard
                   key={p.slug}
                   p={p}
-                  price={v.price}
-                  was={v.was}
+                  price={v.from}
+                  was={v.from === v.price ? v.was : undefined}
                   deal={deal}
-                  many={p.variants.length > 1}
+                  many={p.variants.length > 1 || v.units.length > 1}
                   stock={stock}
+                  pending={pending}
                   i={i}
                   on={picked.includes(p.slug)}
                   onOpen={() => show(p.slug)}
@@ -344,8 +405,9 @@ export function Catalog() {
 
       {phone && (
         <PhoneSheet
-          key={phone.slug}
+          key={open}
           p={phone}
+          want={want}
           gbs={gbs}
           credit={credit}
           extras={accessories}
@@ -355,7 +417,7 @@ export function Catalog() {
           onClose={close}
         />
       )}
-      {accessory && <AccessorySheet key={accessory.slug} a={accessory} phones={phones} onClose={close} />}
+      {accessory && <AccessorySheet key={accessory.slug} a={accessory} all={accessories} gone={!!want} phones={phones} onOpen={show} onClose={close} />}
       {versus && <Compare phones={phones} picked={picked} setPicked={setPicked} onOpen={show} onClose={() => setVersus(false)} />}
     </div>
   );
@@ -368,6 +430,7 @@ function PhoneCard({
   deal,
   many,
   stock,
+  pending,
   i,
   on,
   onOpen,
@@ -380,6 +443,7 @@ function PhoneCard({
   deal: boolean;
   many: boolean;
   stock: number;
+  pending: boolean;
   i: number;
   on: boolean;
   onOpen: () => void;
@@ -399,11 +463,11 @@ function PhoneCard({
           <Was price={was} />
         </span>
         <span className="item-meta">
-          {condition(p)}, {p.variants.map((v) => storage(v.gb).replace(" GB", "")).join(", ")}
+          {condition(p)}, {[...new Set(p.variants.map((v) => v.gb))].map((gb) => storage(gb).replace(" GB", "")).join(", ")}
           {p.variants.at(-1)!.gb < 1024 && " GB"}
         </span>
         <span className="stock" data-n={Math.min(stock, 2)}>
-          {stockText(stock)}
+          {stockText(stock, pending)}
         </span>
       </button>
       <label className="pick">
@@ -434,7 +498,9 @@ function Goods({ list, onOpen }: { list: Accessory[]; onOpen: (slug: string) => 
       {list.map((a) => (
         <li key={a.slug}>
           <button type="button" onClick={() => onOpen(a.slug)}>
-            <Art kind={a.art} />
+            <Photo path={a.photos[0]} alt="">
+              <Art kind={a.art} />
+            </Photo>
             {a.was && <span className="deal">Oferta{a.until && ` até ${dateBr(a.until).slice(0, 5)}`}</span>}
             <span className="item-name">{a.name}</span>
             <span className="item-meta">{a.note}</span>
@@ -443,7 +509,7 @@ function Goods({ list, onOpen }: { list: Accessory[]; onOpen: (slug: string) => 
               <Was price={a.was} />
             </span>
             <span className="stock" data-n={Math.min(a.stock, 2)}>
-              {stockText(a.stock)}
+              {stockText(a.stock, a.pending)}
             </span>
           </button>
         </li>

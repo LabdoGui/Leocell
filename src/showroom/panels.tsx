@@ -1,12 +1,13 @@
 "use client";
 import { Mascot } from "@/brand/Logo";
-import { condition, money, slugify, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
-import { dateBr, span } from "@/lib/product";
+import { condition, money, slugify, stockText, type Accessory, type Phone } from "@/lib/catalog";
+import { configName, dateBr, span } from "@/lib/product";
 import { site, whatsappUrl } from "@/lib/site";
 import { installment, type Credit } from "@/lib/store";
 import { Art } from "@/shop/Art";
 import { Was } from "@/shop/Catalog";
 import { Device, drawn } from "@/shop/Device";
+import { Photo } from "@/shop/Photo";
 import { Qr, qrTarget } from "@/shop/Qr";
 import { best } from "./playlist";
 
@@ -31,7 +32,8 @@ export function PhonesPanel({ on, phones, slug, credit, demo, onOpen }: Panel & 
   if (!p) return null;
   const v = best(p);
   const n = credit.max;
-  const part = installment(v.price, n, credit.rate);
+  const was = v.from === v.price ? v.was : undefined;
+  const part = installment(v.from, n, credit.rate);
   return (
     <section className="sr-panel sr-phones" data-on={on} inert={!on} aria-label={p.name}>
       {[...new Set(phones.map((x) => x.brand))].map((b) => (
@@ -55,13 +57,13 @@ export function PhonesPanel({ on, phones, slug, credit, demo, onOpen }: Panel & 
       </div>
       <div className="sr-copy" key={p.slug}>
         <p className="sr-kind">
-          {p.brand}, {condition(p).toLowerCase()}, {storage(v.gb)}
+          {p.brand}, {condition(p).toLowerCase()}, {configName(v)}
         </p>
         <h2>{p.name}</h2>
-        {v.was && <p className="sr-deal">Oferta{v.until && ` até ${dateBr(v.until).slice(0, 5)}`}</p>}
+        {was && <p className="sr-deal">Oferta{v.until && ` até ${dateBr(v.until).slice(0, 5)}`}</p>}
         <p className="sr-price">
-          {money(v.price)}
-          <Was price={v.was} />
+          {money(v.from)}
+          <Was price={was} />
         </p>
         {credit.rate !== null && n > 1 && (
           <p className="sr-plan">
@@ -73,7 +75,7 @@ export function PhonesPanel({ on, phones, slug, credit, demo, onOpen }: Panel & 
           </p>
         )}
         <p className="stock" data-n={Math.min(v.stock, 2)}>
-          {stockText(v.stock)}
+          {stockText(v.stock, v.pending)}
           {p.warranty > 0 && `, garantia de ${span(p.warranty)}`}
         </p>
         <Scan value={qrTarget(p.slug, p.name)} label={`QR Code de ${p.name}`}>
@@ -113,7 +115,9 @@ export function GoodsPanel({ on, goods, demo, onOpen }: Panel & { goods: Accesso
         {goods.map((a, i) => (
           <li key={a.slug} style={{ "--i": i } as React.CSSProperties}>
             <button type="button" onClick={() => onOpen(a.slug)}>
-              <Art kind={a.art} />
+              <Photo path={a.photos[0]} alt="">
+                <Art kind={a.art} />
+              </Photo>
               <span className="sr-good">
                 <b>{a.name}</b>
                 <span>{a.note}</span>

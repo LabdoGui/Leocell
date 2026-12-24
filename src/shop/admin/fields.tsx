@@ -1,5 +1,9 @@
 "use client";
 import { useId, useState } from "react";
+import { tidy } from "@/lib/find";
+import { Photo } from "../Photo";
+import { Failure } from "./backend";
+import { usePanel } from "./Panel";
 
 export const typed = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
 /** aceita 2.499,90, 2499,9 e 2499.90 */
@@ -119,5 +123,158 @@ export function Sure({ ask, sure, onYes, className = "text-btn", label }: { ask:
     >
       {on ? sure : ask}
     </button>
+  );
+}
+
+/** texto com lista: escolhe, procura ou escreve uma opção nova; "classica" vira "Clássica" sozinho */
+export function PickField({
+  list,
+  value,
+  onChange,
+  ...rest
+}: { label: string; hint?: string; value: string; list: string[]; onChange: (v: string) => void } & Omit<React.ComponentProps<"input">, "value" | "onChange" | "list">) {
+  const id = useId();
+  return (
+    <>
+      <TextField {...rest} value={value} list={id} autoComplete="off" onChange={onChange} onBlur={() => value.trim() && onChange(tidy(value, list))} />
+      <datalist id={id}>
+        {list.map((o) => (
+          <option key={o} value={o} />
+        ))}
+      </datalist>
+    </>
+  );
+}
+
+export function SelectField({
+  label,
+  hint,
+  value,
+  onChange,
+  children,
+  ...rest
+}: { label: string; hint?: string; value: string; onChange: (v: string) => void } & Omit<React.ComponentProps<"select">, "value" | "onChange">) {
+  return (
+    <Labelled label={label} hint={hint}>
+      {(id) => (
+        <select value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={id} {...rest}>
+          {children}
+        </select>
+      )}
+    </Labelled>
+  );
+}
+
+export function AreaField({ label, hint, value, onChange, max }: { label: string; hint?: string; value: string; onChange: (v: string) => void; max: number }) {
+  return (
+    <Labelled label={label} hint={hint}>
+      {(id) => <textarea rows={2} value={value} maxLength={max} onChange={(e) => onChange(e.target.value)} aria-describedby={id} />}
+    </Labelled>
+  );
+}
+
+export function Chips({ legend, hint, list, value, onChange }: { legend: string; hint?: string; list: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      <div className="chips">
+        {list.map((o) => (
+          <label key={o} className="chip">
+            <input type="checkbox" checked={value.includes(o)} onChange={() => onChange(value.includes(o) ? value.filter((x) => x !== o) : [...value, o])} />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+      {hint && <p className="fine-note">{hint}</p>}
+    </fieldset>
+  );
+}
+
+export function Radios<T extends string>({
+  legend,
+  name,
+  value,
+  list,
+  onPick,
+}: {
+  legend: string;
+  name: string;
+  value: T;
+  list: readonly (readonly [T, string])[];
+  onPick: (v: T) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>{legend}</legend>
+      <div className="chips">
+        {list.map(([v, text]) => (
+          <label key={v} className="chip">
+            <input type="radio" name={name} checked={value === v} onChange={() => onPick(v)} />
+            <span>{text}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** diminui a foto aqui mesmo: fica leve e perde a localização que o celular grava nela */
+async function shrink(file: File) {
+  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, 1400 / Math.max(image.width, image.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(image.width * k);
+  c.height = Math.round(image.height * k);
+  c.getContext("2d")!.drawImage(image, 0, 0, c.width, c.height);
+  image.close();
+  const blob = (type: string) => new Promise<Blob | null>((done) => c.toBlob(done, type, 0.82));
+  const webp = await blob("image/webp");
+  // navegador que não grava webp devolve outro formato
+  return webp?.type === "image/webp" ? webp : (await blob("image/jpeg"))!;
+}
+
+export function PhotosField({ label, hint, value, onChange, max = 8 }: { label: string; hint?: string; value: string[]; onChange: (v: string[]) => void; max?: number }) {
+  const { api, act } = usePanel();
+  const [busy, setBusy] = useState(false);
+  const add = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    const sent: string[] = [];
+    await act(async () => {
+      for (const f of [...files].slice(0, max - value.length)) {
+        const small = await shrink(f).catch(() => {
+          throw new Failure("Não deu para abrir essa foto. Use JPG, PNG ou WebP.");
+        });
+        sent.push(await api.upload(small));
+      }
+    });
+    if (sent.length) onChange([...value, ...sent]);
+    setBusy(false);
+  };
+  return (
+    <div className="photos-field">
+      <p>{label}</p>
+      <ul>
+        {value.map((path, i) => (
+          <li key={path}>
+            <Photo path={path} alt={`Foto ${i + 1}`}>
+              <span>sem foto</span>
+            </Photo>
+            <button type="button" className="text-btn" onClick={() => onChange(value.filter((x) => x !== path))}>
+              Tirar<span className="sr-only"> foto {i + 1}</span>
+            </button>
+          </li>
+        ))}
+        {value.length < max && (
+          <li>
+            <label className="btn" aria-busy={busy}>
+              {busy ? "Enviando" : "Pôr foto"}
+              <input type="file" accept="image/*" multiple className="sr-only" disabled={busy} onChange={(e) => (void add(e.target.files), (e.target.value = ""))} />
+            </label>
+          </li>
+        )}
+      </ul>
+      {hint && <p className="fine-note">{hint}</p>}
+    </div>
   );
 }

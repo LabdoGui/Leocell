@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
-import { arts, brands, kinds, slugify, storage, type Art as ArtKind, type Tier } from "@/lib/catalog";
+import { arts, kinds, similar, slugify, storage, type Art as ArtKind, type Kind, type Tier } from "@/lib/catalog";
+import { artOf, joinOrigin, splitOrigin } from "@/lib/goods";
 import { covered, span, type Product } from "@/lib/product";
 import { Art } from "../Art";
 import { Device } from "../Device";
 import { guess } from "./draw";
-import { NumberField, Radios, SelectField, Sure, TextField } from "./fields";
+import { BrandField, NumberField, Radios, SelectField, Sure, TextField } from "./fields";
 import { FormDialog } from "./FormDialog";
 import { usePanel } from "./Panel";
 import { brandsOf, linesOf, type SaleLine } from "./Products";
@@ -42,25 +43,28 @@ const line = (l?: SaleLine): Line => ({ key: keys++, skus: l?.skus ?? [], text: 
 
 export function Editor({ product, onClose }: { product: Product | null; onClose: () => void }) {
   const { api, data, act, say, refresh } = usePanel();
-  const [p, setP] = useState<Omit<Product, "variants" | "id" | "position">>(
-    () =>
-      product ?? {
-        kind: "phone",
-        brand: "Apple",
-        name: "",
-        note: "",
-        art: "case",
-        glyph: null,
-        sub: "",
-        tier: "base",
-        inches: null,
-        mp: null,
-        mah: null,
-        net: "5G",
-        used: false,
-        folds: false,
-        warranty_days: null,
-      },
+  const was = splitOrigin(product?.kind === "accessory" ? product.note : "");
+  const [origin, setOrigin] = useState(was.origin);
+  const [p, setP] = useState<Omit<Product, "variants" | "id" | "position">>(() =>
+    product
+      ? { ...product, note: was.rest }
+      : {
+          kind: "phone",
+          brand: "",
+          name: "",
+          note: "",
+          art: "case",
+          glyph: null,
+          sub: "",
+          tier: "base",
+          inches: null,
+          mp: null,
+          mah: null,
+          net: "5G",
+          used: false,
+          folds: false,
+          warranty_days: null,
+        },
   );
   const [lines, setLines] = useState<Line[]>(() => (product ? linesOf(product, data.stock).map(line) : [line()]));
   const [drawing, setDrawing] = useState(product ? { glyph: product.glyph ?? "", sub: product.sub } : null);
@@ -69,7 +73,8 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
   const set = (change: Partial<typeof p>) => (setDirty(true), setP((old) => ({ ...old, ...change })));
   const setLine = (key: number, change: Partial<Line>) => (setDirty(true), setLines((l) => l.map((x) => (x.key === key ? { ...x, ...change } : x))));
   const phone = p.kind === "phone";
-  const models = data.stock?.models;
+  // só as fichas da marca escolhida; similar não tem ficha de fabricante
+  const models = data.stock?.models.filter((m) => (!p.brand || m.brand === p.brand || m.id === p.model_id) && p.brand !== similar);
   const { glyph, sub } = drawing ?? guess(p.name);
   const usual = covered({ ...p, warranty_days: null }, data.settings);
 
@@ -83,7 +88,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
     const next: Product = {
       ...p,
       name: p.name.trim(),
-      note: phone ? "" : p.note.trim(),
+      note: phone ? "" : joinOrigin(origin, p.note.trim()),
       brand: p.brand.trim(),
       ...(phone
         ? { art: null, glyph: glyph.trim() || "?", sub: sub.trim() }
@@ -128,7 +133,12 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
           <div className="chips">
             {(["phone", "accessory"] as const).map((k) => (
               <label key={k} className="chip">
-                <input type="radio" name="tipo" checked={p.kind === k} onChange={() => (set({ kind: k, brand: k === "phone" ? "Apple" : kinds[0] }), setLines([line()]))} />
+                <input
+                  type="radio"
+                  name="tipo"
+                  checked={p.kind === k}
+                  onChange={() => (set({ kind: k, brand: k === "phone" ? "" : kinds[0], model_id: null }), setLines([line()]))}
+                />
                 <span>{k === "phone" ? "Aparelho" : "Acessório"}</span>
               </label>
             ))}
@@ -138,18 +148,23 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
 
       <div className="fields">
         {phone ? (
-          <>
-            <TextField label="Marca" value={p.brand} onChange={(brand) => set({ brand })} required maxLength={40} list="marcas" />
-            <datalist id="marcas">
-              {[...new Set([...brands, ...brandsOf(data.products)])].map((b) => (
-                <option key={b} value={b} />
-              ))}
-            </datalist>
-          </>
+          <BrandField
+            value={p.brand}
+            own={brandsOf(data.products)}
+            parallel
+            onChange={(brand) =>
+              set({
+                brand,
+                ...(data.stock?.models.some((m) => m.id === p.model_id && m.brand !== brand)
+                  ? { model_id: null, ...(product ? {} : { name: "", inches: null, mp: null, mah: null }) }
+                  : {}),
+              })
+            }
+          />
         ) : (
           <label className="field">
             Categoria
-            <select value={p.brand} onChange={(e) => set({ brand: e.target.value })}>
+            <select value={p.brand} onChange={(e) => set({ brand: e.target.value, ...(product ? {} : { art: artOf(e.target.value as Kind, {}) }) })}>
               {kinds.map((k) => (
                 <option key={k}>{k}</option>
               ))}
@@ -162,12 +177,12 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
           onChange={(name) => set({ name })}
           required
           maxLength={80}
-          placeholder={phone ? "Galaxy A17 5G" : "Capinha de silicone"}
+          placeholder={phone ? (p.brand === similar ? "Smartphone Android 256 GB" : "Galaxy A17 5G") : "Capinha de silicone"}
           autoComplete="off"
         />
       </div>
 
-      {phone && models && (
+      {phone && models && models.length > 0 && (
         <SelectField
           label="Ficha técnica"
           value={p.model_id ?? ""}
@@ -235,7 +250,20 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
         </>
       ) : (
         <div className="fields">
-          <TextField label="Descrição curta" value={p.note} onChange={(note) => set({ note })} maxLength={160} autoComplete="off" />
+          {/* variação com campos próprios guarda a procedência nela, na aba Estoque */}
+          {!product?.variants.some((v) => Object.keys(v.attrs ?? {}).length) && (
+            <SelectField
+              label="Original ou similar"
+              value={origin}
+              onChange={(o) => (setDirty(true), setOrigin(o))}
+              hint="Similar é o paralelo: feito por outro fabricante. O cliente vê esta informação."
+            >
+              <option value="">Não informar</option>
+              <option>Original</option>
+              <option value={similar}>Similar (paralelo)</option>
+            </SelectField>
+          )}
+          <TextField label="Descrição curta" value={p.note} onChange={(note) => set({ note })} maxLength={148} autoComplete="off" />
           <label className="field">
             Desenho
             <select value={p.art ?? "case"} onChange={(e) => set({ art: e.target.value })}>

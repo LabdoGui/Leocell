@@ -22,6 +22,17 @@ Para quem atende no balcão e para quem publica. As fichas de fábrica estão em
 4. Informe o local, o preço, a saúde da bateria (**Medido**, percentual e data), os testes, os riscos e as fotos. Não fotografe a tela com o IMEI: as fotos vão para o site.
 5. **Dar entrada**. O aparelho recebe um código próprio, como AP-00012. Reserva e venda são sempre nesse código.
 
+### Marca e similar (paralelo)
+
+Em **Produtos, Cadastrar produto**, a lista de marcas traz as mais procuradas primeiro. A que faltar entra em **Outra marca (escrever)** e passa a aparecer na lista. Redmi e Poco ficam em Xiaomi.
+
+O que não é de marca original é **Similar (paralelo)**:
+
+- **Aparelho:** escolha Similar no campo Marca. Ele ganha uma seção própria no site, com o aviso de que não é original, e não leva a ficha técnica de marca nenhuma.
+- **Acessório:** use o campo Original ou similar, que existe no cadastro simples e nos lotes. O cliente lê a informação na página do produto.
+
+Produto que imita uma marca não pode ser vendido com o nome dela, e todo celular precisa da homologação da Anatel.
+
 ### Identificar o que já estava no estoque
 
 O saldo antigo não dizia cor nem modelo, então aparece como **a identificar**. Abra o item, toque em **Identificar peças** e cadastre só o que contou: 40 peças com 12 identificadas viram 12 na variação certa e 28 a identificar. O site mostra o restante como "Confirme na loja", nunca como cor garantida.
@@ -80,3 +91,5 @@ npm run test:tela        # os cenários abaixo, no navegador
 | 6. 40 a identificar, 12 identificadas, 28 restantes, repetição segura            | sim           | sim  |
 | 7. Busca, comparador, links antigos, QR Code, WhatsApp e nada interno em público | parte         | sim  |
 | 8. Cadastro, pesquisa e baixa em 390 px e 1366 px                                | não se aplica | sim  |
+| Marcas, marca escrita à mão e similar, do cadastro à vitrine                     | não se aplica | sim  |
+| Aparelhos de custo-benefício num banco em uso, sem mudar o que a loja já tem     | sim           | sim  |

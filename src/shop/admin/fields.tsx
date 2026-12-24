@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
-import { tidy } from "@/lib/find";
+import { lineOf, makers, similar } from "@/lib/catalog";
+import { options, tidy } from "@/lib/find";
 import { Photo } from "../Photo";
 import { Failure } from "./backend";
 import { usePanel } from "./Panel";
@@ -162,6 +163,59 @@ export function SelectField({
         </select>
       )}
     </Labelled>
+  );
+}
+
+const known = makers.flatMap(([, names]) => names);
+const alsoCalled: Record<string, string> = {
+  Xiaomi: "Redmi e Poco",
+  Motorola: "Moto",
+  Samsung: "Galaxy",
+  Apple: "iPhone",
+  Google: "Pixel",
+  Jovi: "vivo no Brasil",
+  vivo: "importado",
+  Multi: "Multilaser",
+};
+const other = "outra";
+/** marca do aparelho: a lista inteira à vista, o paralelo à parte, e espaço para escrever uma que falte */
+export function BrandField({ value, own, onChange, parallel }: { value: string; own: string[]; onChange: (v: string) => void; parallel?: boolean }) {
+  const [typing, setTyping] = useState(false);
+  const mine = options([], own).filter((b) => b !== similar && !known.includes(b));
+  const names = [...known, ...mine];
+  const settle = () => {
+    const name = tidy(value, [...names, similar, ...Object.keys(lineOf)]);
+    const brand = lineOf[name] ?? name;
+    if (brand !== value) onChange(brand);
+    if (names.includes(brand) || brand === similar) setTyping(false);
+  };
+  const row = (b: string) => (
+    <option key={b} value={b}>
+      {alsoCalled[b] ? `${b} (${alsoCalled[b]})` : b}
+    </option>
+  );
+  return (
+    <>
+      <SelectField
+        label="Marca"
+        value={typing ? other : value}
+        required
+        onChange={(b) => (setTyping(b === other), onChange(b === other ? "" : b))}
+        hint={value === similar && !typing ? "Fica numa seção própria do site. Não use a marca imitada no nome, e confira o selo da Anatel." : undefined}
+      >
+        <option value="">Escolha a marca</option>
+        <optgroup label={makers[0][0]}>{makers[0][1].map(row)}</optgroup>
+        {parallel && (
+          <optgroup label="Não é de marca original">
+            <option value={similar}>Similar (paralelo)</option>
+          </optgroup>
+        )}
+        {mine.length > 0 && <optgroup label="Escritas pela loja">{mine.map(row)}</optgroup>}
+        <optgroup label={makers[1][0]}>{makers[1][1].map(row)}</optgroup>
+        <option value={other}>Outra marca (escrever)</option>
+      </SelectField>
+      {typing && <TextField label="Nome da marca" value={value} onChange={onChange} onBlur={settle} required maxLength={40} autoComplete="off" autoFocus />}
+    </>
   );
 }
 

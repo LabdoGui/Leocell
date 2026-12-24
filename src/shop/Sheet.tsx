@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { condition, money, stockText, storage, type Accessory, type Phone, type Variant } from "@/lib/catalog";
+import { condition, money, similar, stockText, storage, type Accessory, type Phone, type Variant } from "@/lib/catalog";
+import { isSimilar } from "@/lib/goods";
 import { useKiosk } from "@/lib/kiosk";
 import { conditions, configName, dateBr, span, type UnitRow } from "@/lib/product";
 import { groups, labels, specText } from "@/lib/specs";
@@ -193,6 +194,7 @@ export function PhoneSheet({ p, want, gbs, credit, extras, picked, onCompare, on
           {p.brand}, {condition(p).toLowerCase()}
         </p>
         <h2>{p.name}</h2>
+        {p.brand === similar && <p className="fine-note">Similar (paralelo): não é um aparelho original das marcas conhecidas.</p>}
         {want && !asked && (
           <p className="gone" role="status">
             A opção deste link não está mais disponível. Escolha outra abaixo.
@@ -413,6 +415,7 @@ export function AccessorySheet({ a, all, gone, phones, onOpen, onClose }: GoodPr
     ["Estampa", a.attrs.design === "estampada" ? [a.attrs.print, a.attrs.theme].filter(Boolean).join(", ") : a.attrs.design === "lisa" ? "Lisa" : undefined],
     ["Recursos", a.attrs.features?.join(", ")],
     ["Marca", [a.attrs.maker, a.attrs.line].filter(Boolean).join(" ")],
+    ["Procedência", a.attrs.origin],
   ];
   return (
     <Dialog className="sheet sheet-small" label={a.name} onClose={onClose}>
@@ -430,6 +433,7 @@ export function AccessorySheet({ a, all, gone, phones, onOpen, onClose }: GoodPr
           </p>
         )}
         {a.note && <p>{a.note}.</p>}
+        {isSimilar(a) && <p className="fine-note">Similar (paralelo): feito por outro fabricante, não pela marca do aparelho.</p>}
         <div className="buy">
           <p className="big-price">
             {money(a.price)}

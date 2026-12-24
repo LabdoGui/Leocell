@@ -4,7 +4,7 @@ import { brands, slugify, storage } from "@/lib/catalog";
 import { matches, words } from "@/lib/find";
 import { groups, labels, specText, units, type SpecKey, type Specs } from "@/lib/specs";
 import type { Config, Model } from "./backend";
-import { AreaField, NumberField, PickField, TextField } from "./fields";
+import { AreaField, BrandField, NumberField, PickField, TextField } from "./fields";
 import { FormDialog } from "./FormDialog";
 import { usePanel } from "./Panel";
 import { findModel } from "./parts";
@@ -264,7 +264,7 @@ function ModelForm({ model, models, onClose }: { model: Model | null; models: Mo
       }
     >
       <div className="fields">
-        <PickField label="Marca" list={[...brands]} value={m.brand} onChange={(brand) => set({ brand })} required maxLength={40} />
+        <BrandField value={m.brand} own={models.map((x) => x.brand)} onChange={(brand) => set({ brand })} />
         <TextField
           label="Modelo exato"
           value={m.name}

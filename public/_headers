@@ -6,5 +6,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+# Sem regra de cache de propósito: ela valeria também para o "não encontrado" (404) que aparece por instantes quando
+# uma versão nova entra no ar, e o navegador guardaria o erro. O padrão da Cloudflare confere a cada visita e só baixa o que mudou.

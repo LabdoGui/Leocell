@@ -8,13 +8,14 @@ import { file, fresh, lote, sql } from "./apoio.mjs";
 const ids = [
   "galaxy-a26-5g", "galaxy-a17", "galaxy-a08", "galaxy-a07", "motorola-edge-60-fusion", "moto-g-max-5g", "moto-g37-5g", "moto-g06",
   "poco-x7-pro", "redmi-note-14-5g", "redmi-note-14", "poco-c75", "redmi-a3",
+  "realme-c100x", "realme-c85", "infinix-hot-70", "tecno-spark-go-3", "oppo-a6", "oppo-a6k", "oppo-a6t", "honor-x7d", "honor-x5b-plus",
 ];
 const mine = `in (${ids.map((x) => `'${x}'`).join(", ")})`;
 const count = (t, w = "true") => +sql(`select count(*) from public.${t} where ${w}`);
-const order = () => sql("select string_agg(id, ',' order by position) from products where kind = 'phone'");
+const order = () => sql("select string_agg(id, ',' order by position) from products");
 const added = () => sql(`select string_agg(concat_ws(':', product_id, sku, gb, price, stock, pending), ',' order by sku) from variants where product_id ${mine}`);
 const kept = () =>
-  sql(`select md5(string_agg(concat_ws('|', p.id, p.name, p.position, p.model_id, v.sku, v.price, v.stock, v.pending, c.qty), ',' order by v.sku))
+  sql(`select md5(string_agg(concat_ws('|', p.id, p.name, p.model_id, v.sku, v.price, v.stock, v.pending, c.qty), ',' order by v.sku))
     from products p join variants v on v.product_id = p.id left join to_classify c on c.sku = v.sku where p.id not ${mine}`);
 const totals = () => ["products", "variants", "movements", "phone_models", "model_configs"].map((t) => count(t));
 

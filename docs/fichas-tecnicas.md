@@ -11,6 +11,11 @@ Campo sem fonte fica ausente e aparece aqui como pendente: nunca vira zero nem �
 | Samsung | 15 | 390 | 113 | 78% |
 | Motorola | 15 | 405 | 98 | 81% |
 | Xiaomi | 12 | 297 | 113 | 72% |
+| Realme | 2 | 48 | 25 | 66% |
+| Oppo | 3 | 69 | 34 | 67% |
+| Honor | 2 | 44 | 26 | 63% |
+| Infinix | 1 | 26 | 8 | 76% |
+| Tecno | 1 | 17 | 18 | 49% |
 
 ## Fontes consultadas
 
@@ -24,6 +29,12 @@ Campo sem fonte fica ausente e aparece aqui como pendente: nunca vira zero nem �
 - Loja oficial, Motorola Brasil: 27 modelos
 - Site oficial, Xiaomi Global: 4 modelos
 - Site oficial, Xiaomi Brasil: 10 modelos
+- Site oficial, Realme Brasil: 2 modelos
+- Site oficial, Oppo Brasil: 3 modelos
+- Site oficial, Honor Brasil: 2 modelos
+- Site oficial, Infinix (global): 1 modelo
+- Site oficial, Tecno (global): 1 modelo
+- Site oficial, Tecno (América Latina): 1 modelo
 
 A data de cada consulta e o endereço estão no campo `sources` de cada modelo.
 
@@ -915,3 +926,172 @@ Região BR · 25 campos confirmados, 9 pendentes · 2 combinações de memória 
 - **eSIM**: A fonte não cita eSIM neste modelo.
 - **Estabilização**: A fonte não cita estabilização óptica.
 - **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+
+## Realme
+
+### Realme C85
+
+Região BR · 24 campos confirmados, 13 pendentes · 0 combinações de memória e cor confirmadas
+
+> Versão 4G. O Realme C85 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cartão de memória**: A fonte não cita cartão de memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A caixa traz carregador, mas a página não diz a potência.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **RAM física**: A página não separa a RAM física da virtual.
+- **Capacidades**: A página diz só "até 256 GB".
+
+### Realme C100x
+
+Região BR · 24 campos confirmados, 12 pendentes · 6 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **RAM física**: A página lista seis combinações de memória. Conferir na caixa a que chegou.
+- **Vídeo da frontal**: A página traz o campo sem o valor.
+
+## Oppo
+
+### Oppo A6
+
+Região BR · 24 campos confirmados, 10 pendentes · 1 combinação de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A caixa traz carregador, mas a página não diz a potência.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+
+### Oppo A6k
+
+Região BR · 23 campos confirmados, 11 pendentes · 1 combinação de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A caixa traz carregador, mas a página não diz a potência.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **Recarga por cabo (aparelho)**: A página só diz que não há carregamento rápido.
+
+### Oppo A6t
+
+Região BR · 22 campos confirmados, 13 pendentes · 1 combinação de memória e cor confirmadas
+
+> Versão 4G. O Oppo A6t 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A caixa traz carregador, mas a página não diz a potência.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **Recarga por cabo (aparelho)**: A página só diz que não há carregamento rápido.
+- **Biometria**: Tem digital e rosto, mas a página põe o leitor na tela, o que uma tela LCD não faz. Conferir no aparelho.
+
+## Honor
+
+### Honor X7d
+
+Região BR · 22 campos confirmados, 13 pendentes · 1 combinação de memória e cor confirmadas
+
+> Versão 4G. O Honor X7d 5G é outro aparelho.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada, Taxa de atualização**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cartão de memória**: A fonte não cita cartão de memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **NFC**: Só dois dos três códigos do modelo têm NFC (LGN-LX1 e LGN-LX2). Conferir na caixa.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **colors**: A página mostra as cores só em imagem.
+
+### Honor X5b Plus
+
+Região BR · 22 campos confirmados, 13 pendentes · 2 combinações de memória e cor confirmadas
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico**: A fonte informa só o zoom digital.
+- **Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cartão de memória**: A fonte não cita cartão de memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Resistência**: A fonte não cita certificação de resistência.
+- **NFC**: A fonte não cita NFC neste modelo.
+- **RAM virtual**: A fonte não separa a RAM virtual da física.
+- **Carregador na caixa**: A página não diz a potência do carregador da caixa.
+- **colors**: A página mostra as cores só em imagem.
+
+## Infinix
+
+### Infinix Hot 70
+
+Região Global · 26 campos confirmados, 8 pendentes · 4 combinações de memória e cor confirmadas
+
+> Ficha da página global da marca. A versão vendida aqui pode mudar em memória e conexões: conferir na caixa.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Autonomia declarada**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+
+## Tecno
+
+### Tecno Spark Go 3
+
+Região Global · 17 campos confirmados, 18 pendentes · 2 combinações de memória e cor confirmadas
+
+> Ficha da página global da marca. A versão vendida aqui pode mudar em memória e conexões: conferir na caixa.
+
+- **Ano de lançamento**: A página não traz o ano de lançamento.
+- **Zoom óptico, Autonomia declarada, Vídeo, Vídeo da frontal, Peso, Chip físico**: A fonte consultada não informa.
+- **Recarga sem fio**: A fonte não cita carga sem fio.
+- **Estabilização**: A fonte não cita estabilização óptica.
+- **Código do fabricante**: O código do fabricante não está na página.
+- **Cartão de memória**: A fonte não cita cartão de memória.
+- **eSIM**: A fonte não cita eSIM neste modelo.
+- **NFC**: A fonte não cita NFC neste modelo.
+- **Carregador na caixa**: A página não diz se o carregador vem na caixa. Conferir.
+- **Cor × capacidade confirmada**: A fonte não diz quais cores saíram em cada memória.
+- **Tela**: A fonte não diz a tecnologia da tela.
+- **Bluetooth**: A fonte cita Bluetooth, sem a versão.
+- **Wi-Fi**: A fonte cita Wi-Fi, sem o padrão.

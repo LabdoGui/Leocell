@@ -920,6 +920,34 @@ export const phones: Start[] = [
     ["Poco C75", "C75", "", "plus", 6.88, 50, 5160, "4G", [[256, 1139, 6]]],
     ["Redmi A3", "A3", "", "base", 6.71, 8, 5000, "4G", [[128, 899, 8]]],
   ]),
+  ...make("Realme", false, [
+    [
+      "Realme C100x",
+      "100",
+      "C100x",
+      "plus",
+      6.8,
+      50,
+      8000,
+      "4G",
+      [
+        [128, 1139, 5],
+        [256, 1769, 2],
+      ],
+    ],
+    ["Realme C85", "C85", "Realme", "base", 6.8, 50, 7000, "4G", [[256, 1589, 4]]],
+  ]),
+  ...make("Infinix", false, [["Infinix Hot 70", "70", "Hot", "plus", 6.78, 50, 6000, "4G", [[256, 1329, 5]]]]),
+  ...make("Tecno", false, [["Tecno Spark Go 3", "3", "Spark Go", "base", 6.75, 13, 5000, "4G", [[128, 1199, 4]]]]),
+  ...make("Oppo", false, [
+    ["Oppo A6", "A6", "", "plus", 6.75, 50, 7000, "4G", [[256, 1559, 3]]],
+    ["Oppo A6k", "A6k", "", "plus", 6.75, 50, 6100, "4G", [[256, 1499, 4]]],
+    ["Oppo A6t", "A6t", "", "base", 6.75, 13, 6500, "4G", [[128, 899, 6]]],
+  ]),
+  ...make("Honor", false, [
+    ["Honor X7d", "X7d", "", "plus", 6.77, 108, 6500, "4G", [[256, 1599, 3]]],
+    ["Honor X5b Plus", "X5b", "Plus", "base", 6.56, 50, 5200, "4G", [[256, 1399, 4]]],
+  ]),
 ];
 
 export const kinds = ["Capinhas", "Películas", "Carga", "Áudio", "Outros"] as const;

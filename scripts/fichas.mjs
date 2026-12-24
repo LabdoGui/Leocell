@@ -20,6 +20,7 @@ const joined = [
   "galaxy-a26-5g", "galaxy-a17", "galaxy-a08", "galaxy-a07",
   "motorola-edge-60-fusion", "moto-g-max-5g", "moto-g37-5g", "moto-g06",
   "poco-x7-pro", "redmi-note-14-5g", "redmi-note-14", "poco-c75", "redmi-a3",
+  "realme-c100x", "realme-c85", "infinix-hot-70", "tecno-spark-go-3", "oppo-a6", "oppo-a6k", "oppo-a6t", "honor-x7d", "honor-x5b-plus",
 ];
 const lit = (v) => (v === null ? "null" : typeof v === "string" ? `'${v.replaceAll("'", "''")}'` : String(v));
 const values = (rows) => rows.map((r) => `  (${r.map(lit).join(", ")})`).join(",\n");
@@ -33,6 +34,8 @@ for (const p of starting.filter((p) => p.kind === "phone")) {
   else [before, step] = [p.id, 0];
 }
 if (rows.length !== joined.length) throw new Error("Há aparelho do lote que não está em src/lib/catalog.ts.");
+// as posições vão de dez em dez: onde entram mais de nove, o que vem depois anda um pouco para a frente
+const tight = rows.filter((r) => r.step === 10).map((r) => r.before);
 const wrong = list.find((m) => m.id === "galaxy-a08").pending.network;
 
 writeFileSync(
@@ -51,7 +54,15 @@ update public.model_evidence e set pending = pending || jsonb_build_object('netw
 where model_id = 'galaxy-a08' and exists (select 1 from public.phone_models m where m.id = e.model_id and m.specs ->> 'network' = '5G');
 update public.phone_models set specs = specs - 'network' where id = 'galaxy-a08' and specs ->> 'network' = '5G';
 
--- num banco vazio, quem traz os aparelhos é a carga inicial (supabase/seed.sql)
+${tight
+  .map(
+    (id) => `-- abre lugar depois de ${id}: a ordem do que a loja já tem continua a mesma
+update public.products set position = position + 20
+where position > (select position from public.products where id = ${lit(id)}) and not exists (select 1 from public.products where id = ${lit(rows.findLast((r) => r.before === id).p.id)});
+
+`,
+  )
+  .join("")}-- num banco vazio, quem traz os aparelhos é a carga inicial (supabase/seed.sql)
 with novo (${cols.join(", ")}, depois_de, passo) as (values
 ${values(rows.map(({ p, before, step }) => [...cols.map((c) => p[c]), before, step]))}
 ), entrou as (

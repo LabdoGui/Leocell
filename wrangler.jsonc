@@ -7,4 +7,6 @@
     "directory": "./out",
     "not_found_handling": "404-page",
   },
+  // Prévia de cada pull request. Vazio basta, mas sem o bloco a prévia falha.
+  "previews": {},
 }

@@ -36,14 +36,16 @@ O saldo antigo não dizia cor nem modelo, então aparece como **a identificar**.
 
 ## Aplicar no banco da loja
 
-**Ainda não foi aplicado.** O site novo funciona com o banco antigo, mas sem as funções de estoque. O site antigo não entende o banco novo. Por isso, os dois passos vão juntos, com a loja sem usar o painel por alguns minutos:
+O site novo funciona com o banco antigo, mas sem as funções de estoque. O site antigo não entende o banco novo. Por isso o site entra primeiro e o banco logo em seguida, com a loja sem usar o painel por alguns minutos. Para saber se um banco já recebeu a mudança: `supabase migration list`.
 
 1. Cópia de segurança: `supabase db dump --db-url "$DB_URL" -f antes.sql` (estrutura) e `supabase db dump --db-url "$DB_URL" --data-only -f antes-dados.sql` (dados).
-2. As duas migrações, nesta ordem: `20261224120000_estoque.sql` e `20261224120100_fichas.sql`, com `supabase db push`.
-3. Juntar a mudança do site na `main`.
+2. Juntar a mudança do site na `main` e esperar a publicação.
+3. As duas migrações, nesta ordem: `20261224120000_estoque.sql` e `20261224120100_fichas.sql`, com `supabase db push`.
 4. Conferir: `select (select coalesce(sum(qty), 0) from stock_levels) + (select coalesce(sum(qty), 0) from to_classify);` tem de dar o mesmo total de peças de antes.
 
 A migração mantém códigos, preços, ofertas, garantias, fotos e endereços. Enquanto o aviso de demonstração estiver ligado, todo o saldo existente entra como demonstração.
+
+No banco da loja, a cópia de antes da mudança fica no schema `copia_20261224` (produtos, variações, ajustes, garantias, equipe), fechado para o site e para a API. Apague quando a loja não precisar mais dela.
 
 ## Voltar atrás
 

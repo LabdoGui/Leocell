@@ -154,4 +154,4 @@ Next.js, React, Three.js, React Three Fiber, Tailwind CSS, supabase-js e uqr (QR
 3. Catálogo e funcionalidades comerciais (aprovada)
 4. Painel administrativo e banco de dados (aprovada)
 5. Publicação, modo showroom e testes (aprovada)
-6. **Estoque por variação e por aparelho** (pronto para revisão; o banco da loja ainda não mudou)
+6. **Estoque por variação e por aparelho** (aprovado em 24/12/2026)

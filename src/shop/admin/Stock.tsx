@@ -85,7 +85,7 @@ function StockList({ stock }: { stock: StockData }) {
 
   return (
     <>
-      <div className="manage-bar">
+      <div className="manage-bar stock-bar">
         <div className="search">
           <label htmlFor="busca">Procurar por nome, SKU, código, IMEI ou modelo compatível</label>
           <input id="busca" type="search" value={query} onChange={(e) => type(e.target.value)} placeholder="iPhone 15 preta floral" autoComplete="off" />
@@ -100,7 +100,10 @@ function StockList({ stock }: { stock: StockData }) {
         </div>
       </div>
 
-      <div className="chips group-chips" role="group" aria-label="Categoria">
+      <button type="button" className="filters-open" aria-expanded={more} onClick={() => setMore(!more)}>
+        {more ? "Fechar filtros" : "Filtrar a lista"}
+      </button>
+      <div className="chips group-chips stock-kinds" data-open={more} role="group" aria-label="Categoria">
         {kindTabs.map((k) => (
           <label key={k} className="chip">
             <input type="radio" name="categoria" checked={group === k} onChange={() => setGroup(k)} />
@@ -115,9 +118,6 @@ function StockList({ stock }: { stock: StockData }) {
         ))}
       </div>
 
-      <button type="button" className="filters-open" aria-expanded={more} onClick={() => setMore(!more)}>
-        {more ? "Fechar filtros" : "Filtrar por modelo, tipo, cor, estampa e local"}
-      </button>
       <div className="filters stock-filters" data-open={more}>
         <label className="field">
           Serve em

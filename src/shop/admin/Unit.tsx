@@ -524,7 +524,9 @@ export function UnitPanel({ stock, id, go, onClose }: { stock: StockData; id: nu
         </span>
         <p>
           <b>{u.code}</b> · {unitNote(v, u)}
-          <span className="flag">{statusNames[u.status]}</span>
+          <span className="flag" data-ok={u.status === "disponivel" || undefined}>
+            {statusNames[u.status]}
+          </span>
         </p>
       </div>
       {res && (

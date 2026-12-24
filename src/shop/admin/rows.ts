@@ -104,7 +104,7 @@ export type Filter = { group: string; flag: Flag; place: number; query: string; 
 export function groupsOf(stock: StockData, { group, flag, place, query, facets }: Filter): Group[] {
   const plain = words(query);
   const rest = facets.rest.flatMap(words);
-  /** tipo, cor e desenho são filtros de capinha: com um deles ligado, o resto sai da lista */
+  /** tipo e desenho são só de capinha: com um deles ligado, o resto sai da lista; cor vale também para celular */
   const caseOnly = !!(facets.style || facets.color || facets.design);
   return stock.products
     .filter((p) => !group || (group === phones ? p.kind === "phone" : p.kind === "accessory" && p.brand === group))
@@ -114,15 +114,16 @@ export function groupsOf(stock: StockData, { group, flag, place, query, facets }
         if (flag === "reservados" && !r.held) return false;
         if (flag === "minimo" && !r.low) return false;
         if (place && !r.places.includes(place)) return false;
-        if (query && matches(r.text, plain)) return true;
         const fits = r.v.variant_fits.map((f) => f.model_id);
+        // o texto sozinho não basta quando a busca diz um modelo: "iPhone 15" também está escrito em "iPhone 15 Pro"
+        if (query && matches(r.text, plain) && (!facets.models.length || (p.kind === "accessory" && !fits.length))) return true;
         if (facets.models.length && !facets.models.some((m) => (p.kind === "phone" ? p.model_id === m : fits.includes(m)))) return false;
         if (caseOnly) {
           const a = r.v.attrs ?? {};
-          if (p.kind === "phone" || !a.style) return false;
-          if (facets.style && words(a.style).join() !== words(facets.style).join()) return false;
+          if (p.kind === "phone" ? facets.style || facets.design : !a.style) return false;
+          if (facets.style && words(a.style ?? "").join() !== words(facets.style).join()) return false;
           if (facets.color && words(r.v.color ?? "").join() !== words(facets.color).join()) return false;
-          if (!designFits(facets.design, a)) return false;
+          if (p.kind === "accessory" && !designFits(facets.design, a)) return false;
         }
         return matches(r.text, rest);
       });

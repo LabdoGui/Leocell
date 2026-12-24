@@ -103,7 +103,7 @@ Cloudflare, no plano gratuito, ligada a este repositório: cada mudança na `mai
 | Build command  | `npm run build`                                |
 | Deploy command | `npx wrangler deploy`                          |
 
-- Depois do primeiro envio, escreva o endereço do site em `url`, em `src/lib/site.ts`: é ele que os QR Codes abrem. Sem endereço, eles abrem o WhatsApp da loja.
+- No ar em https://leocell.leocelltelecom.workers.dev. Esse endereço fica em `url`, em `src/lib/site.ts`: é ele que os QR Codes abrem. Se mudar, troque lá e imprima as etiquetas de novo.
 - Também funciona como projeto Cloudflare Pages (saída em `out`); nesse caso o endereço `*.pages.dev` é reconhecido sozinho.
 - **O site nasce fora do Google.** Depois que a loja conferir preços e estoque, mude `open` para `true` em `src/lib/site.ts`.
 - `public/_headers` limita com quem o site pode falar. Se o projeto do Supabase mudar, mude o endereço lá também.

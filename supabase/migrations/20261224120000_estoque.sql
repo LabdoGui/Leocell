@@ -871,6 +871,8 @@ begin
     end if;
     p := p || jsonb_build_object('product', pid);
   end if;
+  -- aparelho na mão traz de volta o produto que tinha saído do catálogo
+  update public.products set archived = false where id = p ->> 'product' and archived;
   item := private.phone_variant(p, who);
   if exists (select 1 from public.locations where id = place and (demo or archived)) or place is null then
     raise exception 'local_invalido';

@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
-import { slugify } from "@/lib/catalog";
+import { slugify, storage } from "@/lib/catalog";
 import { covered, dateBr, span, today, type Settings } from "@/lib/product";
 import type { Warranty } from "./backend";
 import { NumberField, Sure, TextField } from "./fields";
 import { FormDialog } from "./FormDialog";
 import { usePanel } from "./Panel";
-import { variantName } from "./Products";
+import { linesOf } from "./Products";
 
 const daysTo = (iso: string) => Math.round((Date.parse(iso) - Date.parse(today())) / 864e5);
 const terms = [
@@ -150,7 +150,11 @@ function Form({
   /** muda quando o prazo é preenchido sozinho, para o campo mostrar */
   const [filled, setFilled] = useState(0);
   const set = (change: Partial<Draft>) => (setDirty(true), setD((old) => ({ ...old, ...change })));
-  const names = data.products.flatMap((p) => p.variants.map((v) => ({ p, name: variantName(p, v) })));
+  const names = data.products.flatMap((p) =>
+    p.kind === "phone"
+      ? [...new Set(p.variants.map((v) => `${p.name} ${storage(v.gb!)}`))].map((name) => ({ p, name }))
+      : linesOf(p, data.stock).map((l) => ({ p, name: l.name.slice(0, 120) })),
+  );
   const pick = (product: string) => {
     const p = names.find((n) => n.name === product)?.p;
     const days = p && !w ? covered(p, data.settings) || null : null;

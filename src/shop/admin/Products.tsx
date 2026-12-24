@@ -2,15 +2,41 @@
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { brands, money, slugify, storage } from "@/lib/catalog";
-import { onOffer, type Product, type VariantRow } from "@/lib/product";
+import { configName, onOffer, type Product, type VariantRow } from "@/lib/product";
 import { Qr, qrTarget } from "../Qr";
 import { Editor } from "./Editor";
 import { Cell } from "./fields";
 import { usePanel } from "./Panel";
+import { titleOf, type StockData } from "./rows";
 
 const all = "Todos";
 const extras = "Acessórios";
-export const variantName = (p: Product, v: VariantRow) => (v.gb ? `${p.name} ${storage(v.gb)}` : p.name);
+/** preço, oferta e "no site" iguais em todas as cores: uma linha só, para mudar tudo de uma vez */
+export type SaleLine = { key: string; p: Product; v: VariantRow; skus: string[]; text: string; name: string; stock: number };
+export function linesOf(p: Product, stock: StockData | null): SaleLine[] {
+  const full = stock?.products.find((x) => x.id === p.id);
+  if (p.kind === "accessory")
+    return p.variants
+      .filter((v) => p.variants.length === 1 || v.pending || v.stock > 0 || Object.keys(v.attrs ?? {}).length)
+      .map((v) => {
+        const item = full?.variants.find((x) => x.sku === v.sku);
+        const t = item && stock && Object.keys(v.attrs ?? {}).length ? titleOf(full!, item, stock) : null;
+        const text = t ? `${t.name} · ${t.note}` : [p.name, v.color].filter(Boolean).join(" ");
+        return { key: v.sku, p, v, skus: [v.sku], text, name: text, stock: v.stock };
+      });
+  const groups = new Map<string, VariantRow[]>();
+  for (const v of [...p.variants].sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0))) {
+    const k = [v.gb, v.price, v.offer_price, v.offer_until, v.active].join();
+    groups.set(k, [...(groups.get(k) ?? []), v]);
+  }
+  return [...groups.values()].map((vs) => {
+    const alone = [...groups.values()].filter((x) => x[0].gb === vs[0].gb).length === 1;
+    // cores com preço diferente aparecem separadas, com o nome delas
+    const colors = vs.flatMap((v) => (v.color ? [configName({ ...v, gb: null })] : []));
+    const text = storage(vs[0].gb!) + (alone || !colors.length ? "" : ` ${colors.join(", ")}`);
+    return { key: vs[0].sku, p, v: vs[0], skus: vs.map((v) => v.sku), text, name: `${p.name} ${text}`, stock: vs.reduce((n, v) => n + v.stock, 0) };
+  });
+}
 export const brandsOf = (list: Product[]) => {
   const own = new Set(list.filter((p) => p.kind === "phone").map((p) => p.brand));
   return [...brands.filter((b) => own.has(b)), ...[...own].filter((b) => !(brands as readonly string[]).includes(b))];
@@ -27,28 +53,25 @@ export function Products() {
   const words = slugify(query).split("-").filter(Boolean);
   const inside = (g: string) => data.products.filter((p) => g === all || (p.kind === "accessory" ? extras : p.brand) === g);
   const rows = inside(group).flatMap((p) =>
-    [...p.variants]
-      .sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0))
-      .map((v) => ({ p, v, name: variantName(p, v) }))
-      .filter((r) => words.every((w) => slugify(`${p.brand} ${r.name}`).includes(w)) && (!empty || r.v.stock === 0)),
+    linesOf(p, data.stock).filter((r) => words.every((w) => slugify(`${p.brand} ${r.name} ${r.skus.join(" ")}`).includes(w)) && (!empty || r.stock === 0)),
   );
   const listed = [...new Set(rows.map((r) => r.p))];
-  const missing = data.products.reduce((n, p) => n + p.variants.filter((v) => v.stock === 0).length, 0);
+  const missing = data.products.reduce((n, p) => n + linesOf(p, data.stock).filter((l) => l.stock === 0).length, 0);
 
-  const set = (sku: string, change: Partial<VariantRow>) => {
-    patch(sku, change);
-    void act(() => api.setVariant(sku, change), "Salvo.");
+  const set = (skus: string[], change: Partial<VariantRow>) => {
+    patch(skus, change);
+    void act(() => api.setVariant(skus, change), "Salvo.");
   };
   // um clique de cada vez, na ordem: o número final é sempre o do banco
   const queue = useRef(Promise.resolve<unknown>(null));
   const waiting = useRef(0);
   const move = (v: VariantRow, delta: number) => {
-    patch(v.sku, { stock: Math.max(0, v.stock + delta) });
+    patch([v.sku], { stock: Math.max(0, v.stock + delta) });
     waiting.current++;
     queue.current = queue.current.then(() =>
       act(async () => {
         const left = await api.moveStock(v.sku, delta).finally(() => waiting.current--);
-        if (!waiting.current) patch(v.sku, { stock: left });
+        if (!waiting.current) patch([v.sku], { stock: left });
       }, "Estoque salvo."),
     );
   };
@@ -106,8 +129,8 @@ export function Products() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ p, v, name }) => (
-              <tr key={v.sku} data-off={!v.active}>
+            {rows.map(({ p, v, name, key, skus, stock }) => (
+              <tr key={key} data-off={!v.active}>
                 <th scope="row">
                   <button type="button" className="open-row" onClick={() => setEditing(p)} aria-label={`Abrir ficha de ${name}`}>
                     {name}
@@ -119,21 +142,28 @@ export function Products() {
                   )}
                 </th>
                 <td>
-                  <Cell className="money" money value={v.price} label={`Preço de ${name}`} onSave={(price) => set(v.sku, { price })} />
+                  <Cell className="money" money value={v.price} label={`Preço de ${name}`} onSave={(price) => set(skus, { price })} />
                 </td>
                 <td>
-                  <div className="step">
-                    <button type="button" aria-label={`Tirar uma unidade de ${name}`} disabled={v.stock <= 0} onClick={() => move(v, -1)}>
-                      −
-                    </button>
-                    <Cell className="" value={v.stock} label={`Estoque de ${name}`} onSave={(stock) => set(v.sku, { stock })} />
-                    <button type="button" aria-label={`Somar uma unidade de ${name}`} onClick={() => move(v, 1)}>
-                      +
-                    </button>
-                  </div>
+                  {!api.demo ? (
+                    <a href="#estoque" className="in-stock">
+                      {stock}
+                      {skus.some((s) => p.variants.find((x) => x.sku === s)?.pending) && <small>e a identificar</small>}
+                    </a>
+                  ) : (
+                    <div className="step">
+                      <button type="button" aria-label={`Tirar uma unidade de ${name}`} disabled={v.stock <= 0} onClick={() => move(v, -1)}>
+                        −
+                      </button>
+                      <Cell className="" value={v.stock} label={`Estoque de ${name}`} onSave={(stock) => set(skus, { stock })} />
+                      <button type="button" aria-label={`Somar uma unidade de ${name}`} onClick={() => move(v, 1)}>
+                        +
+                      </button>
+                    </div>
+                  )}
                 </td>
                 <td>
-                  <input type="checkbox" className="switch" aria-label={`Mostrar ${name} no site`} checked={v.active} onChange={(e) => set(v.sku, { active: e.target.checked })} />
+                  <input type="checkbox" className="switch" aria-label={`Mostrar ${name} no site`} checked={v.active} onChange={(e) => set(skus, { active: e.target.checked })} />
                 </td>
               </tr>
             ))}

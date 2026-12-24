@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Panel } from "@/shop/admin/Panel";
+import "./estoque.css";
 
 export const metadata: Metadata = {
   title: "Área da loja | LeoCell Telecom",

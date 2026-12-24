@@ -1,13 +1,15 @@
 "use client";
 import { useState } from "react";
 import { arts, brands, kinds, slugify, storage, type Art as ArtKind, type Tier } from "@/lib/catalog";
-import { covered, span, type Product, type VariantRow } from "@/lib/product";
+import { covered, span, type Product } from "@/lib/product";
 import { Art } from "../Art";
 import { Device } from "../Device";
-import { NumberField, Sure, TextField } from "./fields";
+import { guess } from "./draw";
+import { NumberField, Radios, SelectField, Sure, TextField } from "./fields";
 import { FormDialog } from "./FormDialog";
 import { usePanel } from "./Panel";
-import { brandsOf } from "./Products";
+import { brandsOf, linesOf, type SaleLine } from "./Products";
+import { newProduct } from "./Unit";
 
 const sizes = [32, 64, 128, 256, 512, 1024, 2048];
 const tiers: [Tier, string][] = [
@@ -33,23 +35,10 @@ const artNames: Record<ArtKind, string> = {
   speaker: "Caixa de som",
 };
 
-/** "Galaxy A17 5G" vira A17 grande e 5G embaixo */
-function guess(name: string) {
-  const words = name.trim().split(/\s+/);
-  const i = words.findIndex((w) => /\d/.test(w));
-  if (i < 0) return { glyph: (words.at(-1) ?? "").slice(0, 2).toUpperCase(), sub: "" };
-  return {
-    glyph: words[i].slice(0, 3).toUpperCase(),
-    sub: words
-      .slice(i + 1)
-      .join(" ")
-      .slice(0, 14),
-  };
-}
-
-type Line = { key: number; sku: string | null; gb: number | null; price: number | null; stock: number | null; active: boolean };
+/** linha já cadastrada pode reunir várias cores: o preço vale para todas */
+type Line = { key: number; skus: string[]; text: string; gb: number | null; price: number | null; stock: number | null };
 let keys = 0;
-const line = (v?: VariantRow): Line => ({ key: keys++, sku: v?.sku ?? null, gb: v?.gb ?? null, price: v?.price ?? null, stock: v?.stock ?? 0, active: v?.active ?? true });
+const line = (l?: SaleLine): Line => ({ key: keys++, skus: l?.skus ?? [], text: l?.text ?? "", gb: l?.v.gb ?? null, price: l?.v.price ?? null, stock: l?.stock ?? 0 });
 
 export function Editor({ product, onClose }: { product: Product | null; onClose: () => void }) {
   const { api, data, act, say, refresh } = usePanel();
@@ -73,21 +62,24 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
         warranty_days: null,
       },
   );
-  const [lines, setLines] = useState<Line[]>(() => (product ? [...product.variants].sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0)).map(line) : [line()]));
+  const [lines, setLines] = useState<Line[]>(() => (product ? linesOf(product, data.stock).map(line) : [line()]));
   const [drawing, setDrawing] = useState(product ? { glyph: product.glyph ?? "", sub: product.sub } : null);
   const [dirty, setDirty] = useState(false);
 
   const set = (change: Partial<typeof p>) => (setDirty(true), setP((old) => ({ ...old, ...change })));
   const setLine = (key: number, change: Partial<Line>) => (setDirty(true), setLines((l) => l.map((x) => (x.key === key ? { ...x, ...change } : x))));
   const phone = p.kind === "phone";
+  const models = data.stock?.models;
   const { glyph, sub } = drawing ?? guess(p.name);
   const usual = covered({ ...p, warranty_days: null }, data.settings);
 
   const save = async () => {
     const id = product?.id ?? slugify(p.name);
     if (!id) return (say("Escreva o nome do produto.", true), false);
-    const gbs = lines.map((l) => l.gb);
-    if (phone && new Set(gbs).size < gbs.length) return (say("Há duas versões com o mesmo armazenamento. Mude ou tire uma delas.", true), false);
+    const fresh = lines.filter((l) => !l.skus.length);
+    if (phone && fresh.some((l) => lines.some((x) => x !== l && x.gb === l.gb))) return (say("Há duas versões com o mesmo armazenamento. Mude ou tire uma delas.", true), false);
+    const kept = lines.flatMap((l) => l.skus);
+    const removed = (product ? linesOf(product, data.stock) : []).flatMap((l) => l.skus).filter((s) => !kept.includes(s));
     const next: Product = {
       ...p,
       name: p.name.trim(),
@@ -99,19 +91,22 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
       id,
       // aparelho novo entra na frente dos outros da mesma marca
       position: product?.position ?? Math.min(...data.products.filter((x) => x.kind === p.kind && (!phone || x.brand === p.brand)).map((x) => x.position), 1e4) - 1,
-      variants: lines.map((l) => ({
-        sku: l.sku ?? (phone ? `${id}-${l.gb}` : id),
-        gb: phone ? l.gb : null,
-        price: l.price!,
-        stock: l.stock ?? 0,
-        active: l.active,
-        offer_price: null,
-        offer_until: null,
-      })),
+      variants: [
+        ...(product?.variants ?? []).filter((v) => !removed.includes(v.sku)).map((v) => ({ ...v, price: lines.find((x) => x.skus.includes(v.sku))?.price ?? v.price })),
+        ...fresh.map((l) => ({
+          sku: phone ? `${id}-${l.gb}` : id,
+          gb: phone ? l.gb : null,
+          price: l.price!,
+          stock: l.stock ?? 0,
+          active: true,
+          offer_price: null,
+          offer_until: null,
+        })),
+      ],
     };
     return act(
       async () => {
-        await api.saveProduct(next, !product);
+        await api.saveProduct(next, !product, removed);
         await refresh();
       },
       product ? "Ficha salva." : `${next.name} cadastrado.`,
@@ -172,15 +167,36 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
         />
       </div>
 
+      {phone && models && (
+        <SelectField
+          label="Ficha técnica"
+          value={p.model_id ?? ""}
+          hint="Liga o produto aos dados do fabricante e às capinhas que servem nele."
+          onChange={(id) => {
+            const m = models.find((x) => x.id === id);
+            if (!m) return set({ model_id: null });
+            const { id: _, position, tier, used, ...known } = newProduct(m, p.used, 0);
+            // no produto que já existe, a ficha não troca o que a loja escreveu
+            set(product ? { model_id: id } : { ...known, tier: p.tier ?? tier });
+          }}
+        >
+          <option value="">Sem ficha</option>
+          {models.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.brand} {m.name}
+            </option>
+          ))}
+        </SelectField>
+      )}
       {phone ? (
         <>
-          <div className="fields fields-short">
+          <div className="fields fields-short" key={product ? "" : p.model_id}>
             <NumberField label="Tela (polegadas)" value={p.inches} onChange={(inches) => set({ inches })} min={3} max={9} decimal required />
             <NumberField label="Câmera (MP)" value={p.mp} onChange={(mp) => set({ mp })} min={1} max={500} required />
             <NumberField label="Bateria (mAh)" value={p.mah} onChange={(mah) => set({ mah })} min={500} max={20000} placeholder="opcional" />
           </div>
           <div className="fieldsets">
-            <Radio
+            <Radios
               legend="Estado"
               name="estado"
               value={p.used ? "s" : "n"}
@@ -190,7 +206,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
               ]}
               onPick={(v) => set({ used: v === "s" })}
             />
-            <Radio
+            <Radios
               legend="Rede"
               name="rede"
               value={p.net ?? "5G"}
@@ -200,7 +216,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
               ]}
               onPick={(v) => set({ net: v as "4G" | "5G" })}
             />
-            <Radio
+            <Radios
               legend="Formato"
               name="formato"
               value={p.folds ? "s" : "n"}
@@ -214,7 +230,7 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
           <div className="fieldsets drawing">
             <TextField label="Letras do desenho" value={glyph} maxLength={3} onChange={(g) => (setDirty(true), setDrawing({ glyph: g, sub }))} autoComplete="off" />
             <TextField label="Linha de baixo" value={sub} maxLength={14} onChange={(s) => (setDirty(true), setDrawing({ glyph, sub: s }))} autoComplete="off" />
-            <Radio legend="Cor do desenho" name="cor" value={p.tier ?? "base"} list={tiers} onPick={(v) => set({ tier: v as Tier })} />
+            <Radios legend="Cor do desenho" name="cor" value={p.tier ?? "base"} list={tiers} onPick={(v) => set({ tier: v as Tier })} />
           </div>
         </>
       ) : (
@@ -234,13 +250,13 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
       )}
 
       <fieldset className="lines">
-        <legend>{phone ? "Versões" : "Preço e estoque"}</legend>
+        <legend>{phone ? "Versões" : "Preço"}</legend>
         {lines.map((l) => (
           <div key={l.key} className="stock-line">
-            {phone &&
-              (l.sku ? (
+            {(phone || l.skus.length > 0) &&
+              (l.skus.length ? (
                 <p>
-                  <b>{storage(l.gb!)}</b>
+                  <b>{l.text}</b>
                 </p>
               ) : (
                 <label className="field">
@@ -256,24 +272,25 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
                 </label>
               ))}
             <NumberField label="Preço (R$)" value={l.price} onChange={(price) => setLine(l.key, { price })} min={0.01} max={999999} decimal="price" required />
-            {l.sku ? (
+            {l.skus.length ? (
               <p>
-                Estoque: {product?.variants.find((v) => v.sku === l.sku)?.stock ?? 0}
-                <small>muda na lista de produtos</small>
+                Disponível: {l.stock}
+                <small>{api.demo ? "muda na lista de produtos" : "muda na aba Estoque"}</small>
               </p>
             ) : (
-              <NumberField label="Estoque" value={l.stock} onChange={(stock) => setLine(l.key, { stock })} max={9999} required />
+              api.demo && <NumberField label="Estoque" value={l.stock} onChange={(stock) => setLine(l.key, { stock })} max={9999} required />
             )}
             {lines.length > 1 && (
               <Sure
                 ask="Tirar"
                 sure="Confirmar: tirar"
-                label={`Tirar a versão ${l.gb ? storage(l.gb) : "nova"}`}
+                label={`Tirar a versão ${l.text || "nova"}`}
                 onYes={() => (setDirty(true), setLines((x) => x.filter((y) => y.key !== l.key)))}
               />
             )}
           </div>
         ))}
+        {!api.demo && !product && <p className="fine-note">A quantidade entra na aba Estoque{phone ? ", aparelho por aparelho" : ""}.</p>}
         {phone && (
           <button type="button" className="btn" onClick={() => (setDirty(true), setLines((l) => [...l, line()]))}>
             Somar uma versão
@@ -292,32 +309,19 @@ export function Editor({ product, onClose }: { product: Product | null; onClose:
       {product && (
         <Sure
           ask="Excluir este produto"
-          sure="Confirmar: excluir de vez, com as versões e as visualizações"
+          sure={api.demo ? "Confirmar: excluir de vez, com as versões e as visualizações" : "Confirmar: excluir (com histórico, só sai do site)"}
           onYes={async () => {
+            let how = "";
             const gone = await act(async () => {
-              await api.deleteProduct(product.id);
+              how = await api.deleteProduct(product.id);
               await refresh();
-            }, `${product.name} excluído.`);
-            if (gone) onClose();
+            });
+            if (!gone) return;
+            say(how === "arquivado" ? `${product.name} saiu do site. O histórico foi mantido.` : `${product.name} excluído.`);
+            onClose();
           }}
         />
       )}
     </FormDialog>
-  );
-}
-
-function Radio({ legend, name, value, list, onPick }: { legend: string; name: string; value: string; list: [string, string][]; onPick: (v: string) => void }) {
-  return (
-    <fieldset>
-      <legend>{legend}</legend>
-      <div className="chips">
-        {list.map(([v, text]) => (
-          <label key={v} className="chip">
-            <input type="radio" name={name} checked={value === v} onChange={() => onPick(v)} />
-            <span>{text}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

@@ -1,13 +1,15 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import type { Product, VariantRow } from "@/lib/product";
+import type { VariantRow } from "@/lib/product";
 import { hasDb } from "@/lib/store";
 import { ShopHeader } from "../ShopHeader";
 import { Failure, type Backend, type Data, type Me } from "./backend";
 import { Login } from "./Login";
+import { Models } from "./Models";
 import { Offers } from "./Offers";
 import { Products } from "./Products";
 import { Settings } from "./Settings";
+import { Stock } from "./Stock";
 import { texts } from "./texts";
 import { Views } from "./Views";
 import { Warranties } from "./Warranties";
@@ -21,13 +23,17 @@ type Ctx = {
   say: (text: string, bad?: boolean) => void;
   refresh: () => Promise<void>;
   /** muda na tela antes da resposta do banco */
-  patch: (sku: string, change: Partial<VariantRow>) => void;
+  patch: (skus: string[], change: Partial<VariantRow>) => void;
+  /** último aviso: as janelas repetem o erro dentro delas, porque cobrem o rodapé */
+  note: { text: string; bad: boolean };
 };
 const PanelContext = createContext<Ctx | null>(null);
 export const usePanel = () => useContext(PanelContext)!;
 
 const views = {
+  estoque: ["Estoque", Stock],
   produtos: ["Produtos", Products],
+  fichas: ["Fichas técnicas", Models],
   ofertas: ["Ofertas", Offers],
   garantias: ["Garantias", Warranties],
   vistos: ["Mais vistos", Views],
@@ -40,7 +46,7 @@ export function Panel() {
   const [api, setApi] = useState<Backend | null>(null);
   const [me, setMe] = useState<Me | null | undefined>(undefined);
   const [data, setData] = useState<Data | null>(null);
-  const [view, setView] = useState<View>("produtos");
+  const [view, setView] = useState<View>(hasDb ? "estoque" : "produtos");
   const [note, setNote] = useState({ text: "", bad: false });
   const [failed, setFailed] = useState("");
   const asked = useRef(0);
@@ -117,9 +123,10 @@ export function Panel() {
     },
     [refresh, say],
   );
-  const patch = useCallback((sku: string, change: Partial<VariantRow>) => {
-    const swap = (p: Product) => (p.variants.some((v) => v.sku === sku) ? { ...p, variants: p.variants.map((v) => (v.sku === sku ? { ...v, ...change } : v)) } : p);
-    setData((d) => d && { ...d, products: d.products.map(swap) });
+  const patch = useCallback((skus: string[], change: Partial<VariantRow>) => {
+    const swap = <P extends { variants: { sku: string }[] }>(p: P): P =>
+      p.variants.some((v) => skus.includes(v.sku)) ? { ...p, variants: p.variants.map((v) => (skus.includes(v.sku) ? { ...v, ...change } : v)) } : p;
+    setData((d) => d && { ...d, products: d.products.map(swap), stock: d.stock && { ...d.stock, products: d.stock.products.map(swap) } });
   }, []);
 
   const [title, Screen] = views[view];
@@ -140,7 +147,7 @@ export function Panel() {
         ) : !me || !api || !data ? (
           <p role="status">Abrindo a área da loja</p>
         ) : (
-          <PanelContext value={{ api, me, data, act, say, refresh, patch }}>
+          <PanelContext value={{ api, me, data, act, say, refresh, patch, note }}>
             <div className="panel-who">
               {api.demo ? (
                 <p>

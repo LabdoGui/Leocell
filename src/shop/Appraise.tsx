@@ -31,6 +31,8 @@ export function Appraise() {
   const free = !known.length || model === other;
   const name = free ? typed.trim() : model;
   const p = phones.find((p) => p.name === model);
+  // só as capacidades que o modelo teve; sem ficha, a lista comum
+  const sizes = p?.capacities.length ? [...new Set([...p.capacities, ...p.variants.map((v) => v.gb)])].sort((a, b) => a - b) : [64, 128, 256, 512, 1024];
   const flip = (l: string[], v: string) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
 
   const message = [
@@ -90,7 +92,7 @@ export function Appraise() {
           {known.length > 0 && (
             <label className="field">
               Modelo
-              <select value={model} onChange={(e) => setModel(e.target.value)}>
+              <select value={model} onChange={(e) => (setModel(e.target.value), setGb(""))}>
                 <option value="">Escolha o modelo</option>
                 {known.map((p) => (
                   <option key={p.slug}>{p.name}</option>
@@ -105,7 +107,7 @@ export function Appraise() {
               <input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={60} placeholder="Ex.: Galaxy S21" autoComplete="off" />
             </label>
           )}
-          {radios("Armazenamento", [...[64, 128, 256, 512, 1024].map(storage), "Não sei"], gb, setGb as never)}
+          {radios("Armazenamento", [...sizes.map(storage), "Não sei"], gb, setGb as never)}
           {radios("Como está a tela?", screens, screen, setScreen as never)}
           {radios("E a bateria?", batteries, battery, setBattery as never)}
           {checks("Marque o que não funciona ou já aconteceu", faults, bad, setBad)}

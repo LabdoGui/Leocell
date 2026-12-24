@@ -1,7 +1,7 @@
 # Cabeçalhos do site publicado (Cloudflare).
-# connect-src só libera o próprio site e o banco da loja (src/lib/site.ts): se o projeto do Supabase mudar, mude aqui também.
+# connect-src e img-src só liberam o próprio site e o banco da loja (dados e fotos) (src/lib/site.ts): se o projeto do Supabase mudar, mude aqui também.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://wjtcndyvpqhzvxsoxkkq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wjtcndyvpqhzvxsoxkkq.supabase.co; font-src 'self'; connect-src 'self' https://wjtcndyvpqhzvxsoxkkq.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()

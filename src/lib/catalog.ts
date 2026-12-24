@@ -1,3 +1,7 @@
+import type { Attrs } from "./goods";
+import type { UnitRow } from "./product";
+import type { Specs } from "./specs";
+
 /**
  * Catálogo inicial, de demonstração: é a primeira carga do banco (npm run seed) e o que
  * aparece quando o site roda sem banco. Depois disso, quem manda é o painel em /gerenciar.
@@ -15,8 +19,21 @@ export type Tier = "base" | "plus" | "pro" | "max";
 
 /** price é o que vale hoje; was, o preço cheio, só existe durante a oferta */
 type Priced = { price: number; was?: number; until?: string | null };
-export type Variant = Priced & { sku: string; gb: number; stock: number };
-export type Phone = {
+export type Variant = Priced & {
+  sku: string;
+  gb: number;
+  ram: number | null;
+  color: string | null;
+  stock: number;
+  /** a loja tem peças desta linha que ainda não identificou: não vale como disponível */
+  pending: boolean;
+  photos: string[];
+  /** aparelhos à venda, um a um */
+  units: UnitRow[];
+  /** o menor preço entre os aparelhos desta linha */
+  from: number;
+};
+type Base = {
   slug: string;
   brand: string;
   name: string;
@@ -36,8 +53,16 @@ export type Phone = {
   folds: boolean;
   /** garantia em dias; 0 = a loja não informou */
   warranty: number;
-  variants: Variant[];
 };
+export type Phone = Base & {
+  variants: Variant[];
+  /** ficha de fábrica: código, versão regional, capacidades e dados com fonte */
+  model: string | null;
+  region: string;
+  capacities: number[];
+  specs: Specs;
+};
+type Start = Base & { variants: { sku: string; gb: number; price: number; stock: number }[] };
 
 type Row = [
   name: string,
@@ -62,7 +87,7 @@ export const slugify = (s: string) =>
     .replace(/^-|-$/g, "");
 export const storage = (gb: number) => (gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`);
 
-const make = (brand: Brand, used: boolean, rows: Row[]): Phone[] =>
+const make = (brand: Brand, used: boolean, rows: Row[]): Start[] =>
   rows.map(([name, glyph, sub, tier, inches, mp, mah, net, v]) => {
     const slug = slugify(name);
     return {
@@ -85,7 +110,7 @@ const make = (brand: Brand, used: boolean, rows: Row[]): Phone[] =>
 
 const T = 1024;
 
-export const phones: Phone[] = [
+export const phones: Start[] = [
   ...make("Apple", false, [
     [
       "iPhone 18 Pro Max",
@@ -828,9 +853,20 @@ export const kinds = ["Capinhas", "Películas", "Carga", "Áudio", "Outros"] as 
 export type Kind = (typeof kinds)[number];
 export const arts = ["case", "clear", "armor", "film", "privacy", "lens", "plug", "cable", "car", "bank", "buds", "mount", "card", "speaker"] as const;
 export type Art = (typeof arts)[number];
-export type Accessory = Priced & { slug: string; kind: Kind; name: string; note: string; art: Art; warranty: number; stock: number };
+type Good = Priced & { slug: string; kind: Kind; name: string; note: string; art: Art; warranty: number; stock: number };
+export type Accessory = Good & {
+  /** produto que reúne as variações; slug aponta para esta variação */
+  product: string;
+  sku: string;
+  attrs: Attrs;
+  color: string | null;
+  photos: string[];
+  /** fichas dos aparelhos em que o encaixe foi confirmado */
+  fits: { id: string; name: string }[];
+  pending: boolean;
+};
 
-const acc = (kind: Kind, name: string, note: string, art: Art, price: number, stock: number): Accessory => ({
+const acc = (kind: Kind, name: string, note: string, art: Art, price: number, stock: number): Good => ({
   slug: slugify(name),
   kind,
   name,
@@ -841,7 +877,7 @@ const acc = (kind: Kind, name: string, note: string, art: Art, price: number, st
   stock,
 });
 
-export const accessories: Accessory[] = [
+export const accessories: Good[] = [
   acc("Capinhas", "Capinha de silicone", "Toque macio, várias cores", "case", 49.9, 40),
   acc("Capinhas", "Capinha transparente", "Deixa a cor do aparelho à mostra", "clear", 39.9, 35),
   acc("Capinhas", "Capinha anti-impacto", "Cantos reforçados", "armor", 59.9, 28),
@@ -864,5 +900,5 @@ export const accessories: Accessory[] = [
 ];
 
 export const money = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: Number.isInteger(v) ? 0 : 2 });
-export const stockText = (n: number) => (n <= 0 ? "Sob encomenda" : n === 1 ? "Última unidade" : `${n} em estoque`);
+export const stockText = (n: number, pending = false) => (n > 1 ? `${n} em estoque` : n === 1 ? "Última unidade" : pending ? "Confirme na loja" : "Sob encomenda");
 export const condition = (p: Phone) => (p.used ? "Seminovo" : "Novo");

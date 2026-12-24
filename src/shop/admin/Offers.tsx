@@ -1,33 +1,32 @@
 "use client";
 import { useState } from "react";
 import { money } from "@/lib/catalog";
-import { dateBr, today, type Product, type VariantRow } from "@/lib/product";
+import { dateBr, today, type VariantRow } from "@/lib/product";
 import { NumberField, TextField } from "./fields";
 import { usePanel } from "./Panel";
-import { brandsOf, variantName } from "./Products";
+import { brandsOf, linesOf, type SaleLine } from "./Products";
 
-type Item = { p: Product; v: VariantRow; name: string };
 const off = (price: number, offer: number) => Math.round((1 - offer / price) * 100);
 
 export function Offers() {
   const { api, data, act, patch } = usePanel();
-  const items: Item[] = data.products.flatMap((p) => p.variants.map((v) => ({ p, v, name: variantName(p, v) })));
+  const items = data.products.flatMap((p) => linesOf(p, data.stock));
   const live = items.filter((i) => i.v.offer_price !== null).sort((a, b) => (a.v.offer_until ?? "9").localeCompare(b.v.offer_until ?? "9"));
   const [form, setForm] = useState({ key: 0, sku: "", price: null as number | null, until: "" });
   const pick = items.find((i) => i.v.sku === form.sku);
 
-  const set = (sku: string, change: Partial<VariantRow>, done: string) => {
+  const set = (skus: string[], change: Partial<VariantRow>, done: string) => {
     return act(async () => {
-      await api.setVariant(sku, change);
-      patch(sku, change);
+      await api.setVariant(skus, change);
+      patch(skus, change);
     }, done);
   };
-  const state = ({ v }: Item) => {
+  const state = ({ v }: SaleLine) => {
     if (!v.active) return "Produto fora do site";
     if (!v.offer_until) return "No ar, sem data para acabar";
     return v.offer_until < today() ? `Acabou em ${dateBr(v.offer_until)}` : `No ar até ${dateBr(v.offer_until)}`;
   };
-  const group = (label: string, list: Item[]) =>
+  const group = (label: string, list: SaleLine[]) =>
     list.length > 0 && (
       <optgroup key={label} label={label}>
         {list.map((i) => (
@@ -45,7 +44,7 @@ export function Offers() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (!pick) return;
-          const ok = await set(form.sku, { offer_price: form.price, offer_until: form.until || null }, `Oferta de ${pick.name} no ar.`);
+          const ok = await set(pick.skus, { offer_price: form.price, offer_until: form.until || null }, `Oferta de ${pick.name} no ar.`);
           if (ok) setForm((f) => ({ key: f.key + 1, sku: "", price: null, until: "" }));
         }}
       >
@@ -110,7 +109,7 @@ export function Offers() {
                   >
                     Alterar<span className="sr-only"> oferta de {i.name}</span>
                   </button>
-                  <button type="button" className="text-btn" onClick={() => set(i.v.sku, { offer_price: null, offer_until: null }, `Oferta de ${i.name} encerrada.`)}>
+                  <button type="button" className="text-btn" onClick={() => set(i.skus, { offer_price: null, offer_until: null }, `Oferta de ${i.name} encerrada.`)}>
                     Encerrar<span className="sr-only"> oferta de {i.name}</span>
                   </button>
                 </div>

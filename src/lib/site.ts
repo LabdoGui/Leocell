@@ -28,6 +28,9 @@ export const site = {
   },
 };
 
+/** foto enviada pelo painel (balde público "fotos") */
+export const photoUrl = (path: string) => `${site.db.url}/storage/v1/object/public/fotos/${path}`;
+
 export const links = {
   maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`,
   instagram: `https://www.instagram.com/${site.instagram}/`,

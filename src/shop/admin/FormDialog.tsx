@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Dialog } from "../Dialog";
+import { usePanel } from "./Panel";
 
 /** janela com formulário: fechar com mudanças pendentes pede confirmação */
 export function FormDialog({
@@ -8,6 +9,8 @@ export function FormDialog({
   dirty,
   stage,
   look = "acessorios",
+  save = "Salvar",
+  ready = true,
   onSave,
   onClose,
   children,
@@ -16,6 +19,10 @@ export function FormDialog({
   dirty: boolean;
   stage?: React.ReactNode;
   look?: string;
+  /** texto do botão */
+  save?: string;
+  /** falso enquanto falta resolver algo na tela */
+  ready?: boolean;
   /** devolve se salvou */
   onSave: () => Promise<boolean>;
   onClose: () => void;
@@ -23,6 +30,8 @@ export function FormDialog({
 }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { note } = usePanel();
+  const [old] = useState(note);
   const leave = () => (dirty ? setAsking(true) : onClose());
   return (
     <Dialog className={stage ? "sheet" : "sheet sheet-form"} label={label} onClose={leave}>
@@ -44,6 +53,11 @@ export function FormDialog({
         <h2>{label}</h2>
         {children}
         <div className="editor-do">
+          {note.bad && note !== old && !asking && (
+            <p role="alert" className="bad">
+              {note.text}
+            </p>
+          )}
           {asking ? (
             <>
               <p role="alert">Sair sem salvar as mudanças?</p>
@@ -55,8 +69,8 @@ export function FormDialog({
               </button>
             </>
           ) : (
-            <button className="btn btn-green" disabled={busy}>
-              {busy ? "Salvando" : "Salvar"}
+            <button className="btn btn-green" disabled={busy || !ready}>
+              {busy ? "Salvando" : save}
             </button>
           )}
         </div>

@@ -62,6 +62,8 @@ export function Settings() {
         )}
       </section>
 
+      {data.stock && me.owner && <DemoStock />}
+
       <section className="box">
         <h2>Showroom</h2>
         <p>Apresentação automática para a TV e o tablet da loja: ofertas, aparelhos em estoque, acessórios e cenas 3D. Os preços acompanham este painel.</p>
@@ -81,6 +83,41 @@ export function Settings() {
         me.owner && <Team />
       )}
     </div>
+  );
+}
+
+/** saldo fictício separado do real: sai de uma vez, e o histórico mostra o que saiu */
+function DemoStock() {
+  const { api, data, act, refresh } = usePanel();
+  const stock = data.stock!;
+  const demo = new Set(stock.places.filter((l) => l.demo).map((l) => l.id));
+  const left = stock.products.reduce(
+    (n, p) => n + p.variants.reduce((m, v) => m + v.stock_levels.reduce((k, l) => k + (demo.has(l.location_id) ? l.qty : 0), 0) + (v.to_classify?.demo ? v.to_classify.qty : 0), 0),
+    0,
+  );
+  return (
+    <section className="box">
+      <h2>Saldo de demonstração</h2>
+      {left > 0 ? (
+        <>
+          <p>{left} peças do estoque são fictícias, da montagem do site. Em cada item, a primeira entrada ou contagem real já tira a parte fictícia dele.</p>
+          <p>Zerar tudo tira do site o que ainda não foi contado. O que tem entrada real não muda.</p>
+          <Sure
+            className="btn"
+            ask="Zerar saldo de demonstração"
+            sure={`Confirmar: zerar ${left} peças fictícias`}
+            onYes={() =>
+              act(async () => {
+                await api.clearDemo();
+                await refresh();
+              }, "Saldo de demonstração zerado.")
+            }
+          />
+        </>
+      ) : (
+        <p>Não há mais saldo fictício no estoque.</p>
+      )}
+    </section>
   );
 }
 
@@ -106,6 +143,25 @@ function Team() {
               {m.email}
               {m.owner && <small>dono</small>}
             </span>
+            {!m.owner && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  className="switch"
+                  checked={m.costs}
+                  onChange={(e) =>
+                    act(
+                      async () => {
+                        await api.setCosts(m.user_id, e.target.checked);
+                        await load();
+                      },
+                      e.target.checked ? `${m.email} agora vê os custos.` : `${m.email} não vê mais os custos.`,
+                    )
+                  }
+                />
+                Vê custos<span className="sr-only">: {m.email}</span>
+              </label>
+            )}
             {!m.owner && (
               <Sure
                 ask="Remover"

@@ -1,36 +1,41 @@
 # De onde vêm os preços da demonstração
 
-Levantamento de **dezembro de 2026**. São valores de mercado para o catálogo não ficar vazio. **Não são preços da LeoCell**, e um preço publicado obriga a loja a cumpri-lo: antes de abrir o site ao público, confira cada um no painel e tire o aviso de demonstração em Ajustes.
+Levantamento de **24 de dezembro de 2026**. A pedido da loja, os aparelhos novos seguem a **loja oficial de cada marca no Brasil**, como ponto de partida. **Não são preços da LeoCell**, e um preço publicado obriga a loja a cumpri-lo: antes de abrir o site ao público, confira cada um no painel e tire o aviso de demonstração em Ajustes.
 
 O **estoque é fictício**.
 
 ## Método
 
-- **Novos:** valor entre a melhor oferta encontrada na internet e o preço de lista do fabricante, faixa em que uma loja física costuma vender. Linha iPhone 18 Pro e Galaxy Z Flip 8: preço de lista, por serem lançamentos.
-- **Seminovos:** mediana das vendas reais em lojas publicada pelo Índice Single, arredondada, e comparada com a iPlace.
-- **iPhones 11 a 15 e 16 Plus, Pro e Pro Max** entraram como seminovos porque já saíram da linha de novos da Apple. Se a loja tiver algum lacrado, basta mover a linha para o grupo de novos em `src/lib/catalog.ts`.
-- **Acessórios:** faixa de preço de varejo; os itens de marca própria (Apple, Samsung, Xiaomi) seguem o preço de loja.
+- **Novos:** preço parcelado sem juros da loja oficial, porque a LeoCell vende em até 21x sem juros. O preço à vista das marcas costuma ser 10% menor.
+- Se uma promoção deixava a versão maior mais barata que a menor, vale o preço de tabela (Galaxy S26 e S26+ de 512 GB).
+- Centavos arredondados para o valor inteiro terminado em 9 mais próximo.
+- **Seminovos:** as marcas não vendem. Mediana das vendas reais em lojas publicada pelo Índice Single, arredondada, e comparada com a iPlace.
+- **Acessórios sem marca:** faixa de preço de varejo.
 
-## Estimativas, sem oferta encontrada para a versão exata
+O preço oficial costuma ficar bem acima do que o varejo cobra pela internet, principalmente em Samsung e Xiaomi.
 
-Conferir primeiro: iPhone SE de 256 GB (as duas gerações), Galaxy S26+, Moto G17 de 128 GB, Moto G35 de 256 GB, Motorola Edge 70 Pro de 512 GB.
+## Fontes dos novos
 
-## Fontes
+| Marca | Fonte | Situação |
+| --- | --- | --- |
+| Apple | apple.com/br | lida na loja em 24/12/2026 |
+| Samsung | shop.samsung.com/br | lida na loja em 24/12/2026 |
+| Motorola | motorola.com.br | lida na loja em 24/12/2026. Moto G35 5G e G77 estavam esgotados: vale o último preço mostrado |
+| Xiaomi | preço oficial noticiado por Tecnoblog, TechTudo, MobileBit e Mundo Conectado | a loja mibrasil.com.br não abriu para leitura, e os valores da busca não tinham data |
 
-| Grupo | Fontes consultadas |
+## Sem preço oficial: conferir primeiro
+
+| Produto | O que foi usado |
 | --- | --- |
-| iPhone seminovo | itechsingle.com.br (Índice Single, nov. 2026), iplace.com.br |
-| iPhone 18 Pro e Pro Max | showmetech.com.br |
-| iPhone 16, 16e, 17, 17e, 17 Pro e Air | antihype.com.br, macmagazine.com.br, casasbahia.com.br, tecstudio.com.br, tecnoblog.net |
-| Samsung | techtudo.com.br, canaltech.com.br, antihype.com.br, minhaoperadora.com.br, oficinadanet.com.br |
-| Motorola | techtudo.com.br, oficinadanet.com.br, tecnoblog.net, antihype.com.br |
-| Xiaomi | blogtecnologiacelular.com.br, tudocelular.com, antihype.com.br, mi.com |
-| Acessórios | guias de preço de atacado e varejo, magazineluiza.com.br, iplace.com.br |
-
-Os valores foram lidos nos resultados de busca dessas páginas, não numa cotação formal.
+| iPhone 17 Pro, 17 Pro Max e 16e | a Apple não vende mais: preço de mercado do levantamento anterior |
+| iPhone 16 de 256 e 512 GB | a Apple só vende o de 128 GB: preço dele mais a diferença de mercado entre as versões |
+| Galaxy A07 5G | 128 GB: preço sugerido no lançamento. 256 GB: não há versão oficial, soma a diferença de mercado |
+| Redmi Note 15 Pro 5G de 256 GB, Redmi Note 15 Pro+ e Poco F8 Pro de 256 GB | não são vendidos oficialmente no Brasil: estimativa a partir da versão oficial mais próxima |
+| AirPods 4 com cancelamento de ruído | a Apple não vende mais: limitado ao preço do AirPods 5 (R$ 1.499) |
+| Redmi Buds 6 Play | valores oficiais sem data: mantido o de mercado |
 
 ## Ficaram de fora
 
-iPhone dobrável, Xiaomi 17T e 17T Pro e Galaxy Z Fold 8: não encontrei preço ou venda oficial confirmada no Brasil.
+iPhone Duo, Galaxy Z Fold 8 e Xiaomi 17T não estão no catálogo. Para incluir algum, use Cadastrar produto no painel.
 
 A Apple não informa a capacidade da bateria em mAh. No Moto G77 não encontrei fonte segura. Nos dois casos o site não mostra número.

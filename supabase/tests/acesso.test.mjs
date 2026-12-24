@@ -3,35 +3,21 @@
  * Só contra o Supabase local: npx supabase start && npm run test:banco
  */
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { before, test } from "node:test";
-import { createClient } from "@supabase/supabase-js";
+import { client, enter, fresh, key, op, pass, secret, sql, url } from "./apoio.mjs";
 
-const url = "http://127.0.0.1:54321";
-const status = JSON.parse(execFileSync("npx", ["supabase", "status", "-o", "json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
-const { PUBLISHABLE_KEY: key, SECRET_KEY: secret, DB_URL } = status;
-const client = (k = key) => createClient(url, k, { auth: { persistSession: false, autoRefreshToken: false } });
-const sql = (q) => execFileSync("psql", [DB_URL, "-qtAc", q], { encoding: "utf8" }).trim();
 const redeem = async (body) => {
   const r = await fetch(`${url}/functions/v1/acesso`, { method: "POST", headers: { apikey: key, "content-type": "application/json" }, body: JSON.stringify(body) });
   return { status: r.status, body: await r.json().catch(() => null) };
 };
 const firstCode = (code, when = "now() + interval '1 hour'") => sql(`insert into private.invites values (private.hash('${code}'), null, ${when})`);
-const enter = async (email, password) => {
-  const c = client();
-  const { error } = await c.auth.signInWithPassword({ email, password });
-  return { c, error };
-};
 
 const anon = client();
 const owner = "dono@exemplo.test";
 const worker = "balcao@exemplo.test";
-const pass = "senha-longa-de-teste";
 let boss, staff, stranger;
 
-before(async () => {
-  sql("delete from auth.users; delete from private.invites; delete from public.views; delete from public.warranties");
-});
+before(fresh);
 
 test("cliente lê a vitrine e nada além dela", async () => {
   sql("update variants set active = false where product_id = 'iphone-11' or sku = 'iphone-13-128'");
@@ -53,7 +39,7 @@ test("cliente não escreve nem chama função da equipe", async () => {
     anon.from("products").delete().eq("id", "iphone-13"),
     anon.from("settings").update({ installments: 1 }).eq("id", true),
     anon.from("staff").insert({ user_id: crypto.randomUUID(), email: "x@x.test", owner: true }),
-    anon.rpc("move_stock", { item: "iphone-13-128", delta: 5 }),
+    anon.rpc("stock_move", { op: op(), p: { action: "entrada", sku: "cabo-usb-c", qty: 5 } }),
     anon.rpc("save_product", { p: { id: "iphone-13", variants: [{}] }, is_new: false }),
     anon.rpc("product_views", { days: 7 }),
     anon.rpc("create_invite", { for_email: "x@x.test" }),
@@ -94,7 +80,7 @@ test("dono convida; o código vale só para aquele e-mail", async () => {
   assert.equal((await staff.from("staff").select("owner").eq("email", worker).single()).data.owner, false);
 });
 
-test("equipe muda preço e estoque, mas não administra pessoas", async () => {
+test("equipe muda preço, mas não administra pessoas", async () => {
   const up = await staff.from("variants").update({ price: 2500 }).eq("sku", "iphone-13-128").select("price").single();
   assert.equal(up.data.price, 2500);
   assert.equal((await staff.rpc("create_invite", { for_email: "x@exemplo.test" })).error?.code, "42501");
@@ -104,14 +90,6 @@ test("equipe muda preço e estoque, mas não administra pessoas", async () => {
   assert.deepEqual((await boss.from("staff").delete().eq("email", owner).select()).data, [], "o dono não se remove");
 });
 
-test("estoque: movimentos simultâneos somam, sem passar de zero", async () => {
-  sql("update variants set stock = 5 where sku = 'iphone-13-128'");
-  await Promise.all([boss, staff, boss, staff, boss, staff].map((c, i) => c.rpc("move_stock", { item: "iphone-13-128", delta: i % 3 ? -1 : 1 })));
-  assert.equal(sql("select stock from variants where sku = 'iphone-13-128'"), "3");
-  assert.equal((await staff.rpc("move_stock", { item: "iphone-13-128", delta: -50 })).data, 0);
-  assert.equal((await staff.rpc("move_stock", { item: "nada", delta: 1 })).data, null);
-});
-
 test("oferta precisa ser menor que o preço", async () => {
   const set = (c) => staff.from("variants").update(c).eq("sku", "iphone-13-128").select("sku").single();
   assert.match((await set({ offer_price: 2500 })).error.message, /oferta_menor_que_preco/);
@@ -119,7 +97,7 @@ test("oferta precisa ser menor que o preço", async () => {
   assert.match((await set({ price: 2200 })).error.message, /oferta_menor_que_preco/);
 });
 
-test("ficha: cria, altera sem mexer em estoque e oferta, recusa repetido e sem versão", async () => {
+test("ficha: cria, altera sem mexer em oferta, não aceita saldo, recusa repetido e sem versão", async () => {
   const p = {
     id: "teste-1",
     kind: "phone",
@@ -151,12 +129,16 @@ test("ficha: cria, altera sem mexer em estoque e oferta, recusa repetido e sem v
     name: "Teste um",
     warranty_days: 90,
     variants: [
-      { gb: 128, price: 950, stock: 4, offer_price: 800 },
-      { gb: 512, price: 1500, stock: 1, offer_price: null },
+      { gb: 128, price: 950, stock: 0, offer_price: 800 },
+      { gb: 256, price: 1100, stock: 0, offer_price: null },
+      { gb: 512, price: 1500, stock: 0, offer_price: null },
     ],
   });
   assert.match((await staff.rpc("save_product", { p: { ...p, id: "nada", variants: [v(1, 1, 1)] }, is_new: false })).error.message, /nao_encontrado/);
-  assert.equal((await staff.from("products").delete().eq("id", "teste-1").select()).data.length, 1);
+  await staff.rpc("save_product", { p: { ...p, variants: [v(128, 950, 0)], removed: ["teste-1-512"] }, is_new: false });
+  assert.equal(sql("select count(*) from variants where product_id = 'teste-1'"), "2", "só sai a versão que a pessoa tirou");
+  assert.equal((await staff.from("products").delete().eq("id", "teste-1").select()).error.code, "42501");
+  assert.equal((await staff.rpc("remove_product", { pid: "teste-1" })).data, "excluido");
   assert.equal(sql("select count(*) from variants where product_id = 'teste-1'"), "0");
 });
 
@@ -188,7 +170,8 @@ test("conta fora da equipe não vê nem muda nada da loja", async () => {
   assert.deepEqual((await stranger.from("settings").update({ installments: 1 }).eq("id", true).select()).data, []);
   assert.equal((await stranger.from("products").insert({ id: "x", kind: "accessory", brand: "Carga", name: "x" })).error?.code, "42501");
   assert.equal((await stranger.from("warranties").insert({ customer: "a", product: "b", sold_on: "2026-01-01", days: 1 })).error?.code, "42501");
-  assert.equal((await stranger.rpc("move_stock", { item: "iphone-13-128", delta: 5 })).data, null);
+  assert.equal((await stranger.rpc("stock_move", { op: op(), p: { action: "entrada", sku: "cabo-usb-c", qty: 5 } })).error?.code, "42501");
+  for (const t of ["units", "unit_codes", "movements", "stock_levels", "variant_costs", "model_evidence"]) assert.deepEqual((await stranger.from(t).select("*")).data, [], t);
   assert.equal((await stranger.rpc("create_invite", { for_email: "x@x.test" })).error?.code, "42501");
 });
 

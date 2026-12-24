@@ -1,0 +1,10 @@
+{
+  // Publicação na Cloudflare: só os arquivos prontos de out/, sem código no servidor.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "leocell",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}

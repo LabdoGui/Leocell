@@ -12,11 +12,11 @@ npm run build    # gera o site estático em out/
 
 O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E‑O se disca 5‑3‑6**, e isso organiza a página: cada tecla abre um mundo, com aparelho, luz e assunto próprios.
 
-| Tecla | Título | Mundo |
-| --- | --- | --- |
-| 5 JK**L** | **L**eve o novo | a tela, sobre grafite médio |
-| 3 D**E**F | **E**ntregue o usado | aparelho prateado, sala quase preta |
-| 6 MN**O** | **O**lhe de perto | aparelho preto, luz de aço; a lente da câmera faz o "O" |
+| Tecla     | Título               | Mundo                                                   |
+| --------- | -------------------- | ------------------------------------------------------- |
+| 5 JK**L** | **L**eve o novo      | a tela, sobre grafite médio                             |
+| 3 D**E**F | **E**ntregue o usado | aparelho prateado, sala quase preta                     |
+| 6 MN**O** | **O**lhe de perto    | aparelho preto, luz de aço; a lente da câmera faz o "O" |
 
 ## Identidade
 
@@ -36,12 +36,12 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 
 ## A loja
 
-| Endereço | O que faz |
-| --- | --- |
-| `/catalogo` | Aparelhos e acessórios. Filtros por marca, preço, armazenamento, estado e estoque; busca; comparação de até três; ficha com parcelas, WhatsApp e QR Code. |
-| `/avaliar` | Pedido de avaliação do usado. O aparelho desenhado mostra o estado marcado; o envio é pelo WhatsApp. |
-| `/gerenciar` | Painel da loja, com login: produtos, preços, estoque, ofertas, garantias, mais vistos, parcelamento, equipe e etiquetas com QR Code. |
-| `/showroom` | Apresentação automática para a TV e o tablet da loja. |
+| Endereço     | O que faz                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/catalogo`  | Aparelhos e acessórios. Filtros por marca, preço, armazenamento, estado e estoque; busca; comparação de até três; ficha com parcelas, WhatsApp e QR Code. |
+| `/avaliar`   | Pedido de avaliação do usado. O aparelho desenhado mostra o estado marcado; o envio é pelo WhatsApp.                                                      |
+| `/gerenciar` | Painel da loja, com login: produtos, preços, estoque, ofertas, garantias, mais vistos, parcelamento, equipe e etiquetas com QR Code.                      |
+| `/showroom`  | Apresentação automática para a TV e o tablet da loja.                                                                                                     |
 
 - **Preços e estoque iniciais são de demonstração.** Origem em [`docs/precos-referencia.md`](docs/precos-referencia.md). O aviso no catálogo sai em Ajustes, depois que a loja confere tudo.
 - **Fichas têm endereço próprio** (`/catalogo#iphone-13`), e é ele que os QR Codes abrem no site publicado. Rodando fora dele, sem endereço, os códigos abrem o WhatsApp com o nome do produto. Imprima as etiquetas depois de definir o domínio.
@@ -95,39 +95,40 @@ npm run seed                                 # refaz supabase/seed.sql a partir 
 
 ## Publicação
 
-Cloudflare Pages, no plano gratuito, ligada a este repositório: cada mudança na `main` vai ao ar sozinha.
+Cloudflare, no plano gratuito, ligada a este repositório: cada mudança na `main` vai ao ar sozinha. Só vão arquivos prontos, sem código no servidor (`wrangler.jsonc`).
 
-| Campo | Valor |
-| --- | --- |
-| Production branch | `main` |
-| Build command | `npm run build` |
-| Build output directory | `out` |
+| Campo          | Valor                                          |
+| -------------- | ---------------------------------------------- |
+| Project name   | `leocell` (o mesmo `name` de `wrangler.jsonc`) |
+| Build command  | `npm run build`                                |
+| Deploy command | `npx wrangler deploy`                          |
 
-- O endereço `*.pages.dev` é reconhecido sozinho. Com domínio próprio, escreva-o em `url`, em `src/lib/site.ts`.
+- Depois do primeiro envio, escreva o endereço do site em `url`, em `src/lib/site.ts`: é ele que os QR Codes abrem. Sem endereço, eles abrem o WhatsApp da loja.
+- Também funciona como projeto Cloudflare Pages (saída em `out`); nesse caso o endereço `*.pages.dev` é reconhecido sozinho.
 - **O site nasce fora do Google.** Depois que a loja conferir preços e estoque, mude `open` para `true` em `src/lib/site.ts`.
 - `public/_headers` limita com quem o site pode falar. Se o projeto do Supabase mudar, mude o endereço lá também.
 - O plano gratuito da Cloudflare não permite coletar dados de cartão. O site não coleta: o pedido segue pelo WhatsApp.
 
 ## Onde mexer
 
-| Arquivo | O que contém |
-| --- | --- |
-| `src/lib/site.ts` | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco |
-| `src/lib/catalog.ts` | Catálogo inicial: primeira carga do banco e modo demonstração |
-| `src/lib/store.ts` | O que o cliente vê: leitura do banco, visualizações e conta das parcelas |
-| `src/lib/product.ts` | Formato das linhas do banco, preço em oferta e garantia |
-| `src/shop/` | Catálogo, ficha, comparação e avaliação; estilo em `src/app/(loja)/shop.css` |
-| `src/showroom/` | Apresentação da loja física: ordem das cenas, painéis e tela cheia |
-| `src/shop/admin/` | Painel. `remote.ts` fala com o banco e `local.ts` faz a demonstração |
-| `supabase/` | Tabelas, regras de acesso, função que cria contas, primeira carga e testes |
-| `src/lib/worlds.ts` | Textos, cores, luz e ritmo do scroll dos três mundos |
-| `src/lib/inside.ts` | Dicas das seis partes, ritmo e ambiente da vista explodida |
-| `src/lib/models.ts` | Formatos e acabamentos do estúdio |
-| `src/lib/stage.ts` | Estado da cena, escrito pelo GSAP e lido a cada quadro, fora do React |
-| `src/three/choreography.ts` | Poses do aparelho e da câmera e afastamento das camadas, para tela larga e em pé |
-| `src/three/Slab.tsx`, `Flip.tsx`, `Internals.tsx` | Aparelhos e peças internas |
-| `src/three/Backdrop.tsx`, `Keys.tsx`, `Sparks.tsx` | Fundo com feixes de luz, teclas soltas e partículas |
-| `src/components/` | Uma seção por arquivo; `Stage.tsx` guarda a cena única da página |
+| Arquivo                                            | O que contém                                                                     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `src/lib/site.ts`                                  | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco              |
+| `src/lib/catalog.ts`                               | Catálogo inicial: primeira carga do banco e modo demonstração                    |
+| `src/lib/store.ts`                                 | O que o cliente vê: leitura do banco, visualizações e conta das parcelas         |
+| `src/lib/product.ts`                               | Formato das linhas do banco, preço em oferta e garantia                          |
+| `src/shop/`                                        | Catálogo, ficha, comparação e avaliação; estilo em `src/app/(loja)/shop.css`     |
+| `src/showroom/`                                    | Apresentação da loja física: ordem das cenas, painéis e tela cheia               |
+| `src/shop/admin/`                                  | Painel. `remote.ts` fala com o banco e `local.ts` faz a demonstração             |
+| `supabase/`                                        | Tabelas, regras de acesso, função que cria contas, primeira carga e testes       |
+| `src/lib/worlds.ts`                                | Textos, cores, luz e ritmo do scroll dos três mundos                             |
+| `src/lib/inside.ts`                                | Dicas das seis partes, ritmo e ambiente da vista explodida                       |
+| `src/lib/models.ts`                                | Formatos e acabamentos do estúdio                                                |
+| `src/lib/stage.ts`                                 | Estado da cena, escrito pelo GSAP e lido a cada quadro, fora do React            |
+| `src/three/choreography.ts`                        | Poses do aparelho e da câmera e afastamento das camadas, para tela larga e em pé |
+| `src/three/Slab.tsx`, `Flip.tsx`, `Internals.tsx`  | Aparelhos e peças internas                                                       |
+| `src/three/Backdrop.tsx`, `Keys.tsx`, `Sparks.tsx` | Fundo com feixes de luz, teclas soltas e partículas                              |
+| `src/components/`                                  | Uma seção por arquivo; `Stage.tsx` guarda a cena única da página                 |
 
 ## Desempenho e acessibilidade
 

@@ -2,7 +2,7 @@
  * Catálogo inicial, de demonstração: é a primeira carga do banco (npm run seed) e o que
  * aparece quando o site roda sem banco. Depois disso, quem manda é o painel em /gerenciar.
  *
- * Preços: referência de mercado de dezembro de 2026, não são preços da LeoCell.
+ * Preços: lojas oficiais das marcas e mercado de seminovos, em 24/12/2026. Não são preços da LeoCell.
  * Origem e método em docs/precos-referencia.md.
  * Estoque: fictício, a pedido da loja.
  *
@@ -160,9 +160,9 @@ export const phones: Phone[] = [
       null,
       "5G",
       [
-        [256, 6499, 2],
-        [512, 7499, 1],
-        [T, 8499, 0],
+        [256, 10999, 2],
+        [512, 12499, 1],
+        [T, 15499, 0],
       ],
     ],
     [
@@ -175,8 +175,8 @@ export const phones: Phone[] = [
       null,
       "5G",
       [
-        [256, 6499, 6],
-        [512, 7499, 2],
+        [256, 8299, 6],
+        [512, 9799, 2],
       ],
     ],
     [
@@ -189,8 +189,8 @@ export const phones: Phone[] = [
       null,
       "5G",
       [
-        [256, 4999, 4],
-        [512, 5999, 1],
+        [256, 5999, 4],
+        [512, 7499, 1],
       ],
     ],
     [
@@ -203,9 +203,9 @@ export const phones: Phone[] = [
       null,
       "5G",
       [
-        [128, 4999, 5],
-        [256, 5399, 3],
-        [512, 6299, 0],
+        [128, 6999, 5],
+        [256, 7399, 3],
+        [512, 8299, 0],
       ],
     ],
     [
@@ -617,8 +617,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [256, 7999, 2],
-        [512, 9299, 1],
+        [256, 11999, 2],
+        [512, 13099, 1],
       ],
     ],
     [
@@ -631,8 +631,8 @@ export const phones: Phone[] = [
       4900,
       "5G",
       [
-        [256, 5999, 1],
-        [512, 6999, 0],
+        [256, 9699, 1],
+        [512, 11299, 0],
       ],
     ],
     [
@@ -645,12 +645,12 @@ export const phones: Phone[] = [
       4300,
       "5G",
       [
-        [256, 4799, 3],
-        [512, 5799, 1],
+        [256, 7799, 3],
+        [512, 9399, 1],
       ],
     ],
-    ["Galaxy S26 FE", "S26", "FE", "pro", 6.7, 50, 4900, "5G", [[256, 3799, 2]]],
-    ["Galaxy S25 Ultra", "S25", "Ultra", "max", 6.9, 200, 5000, "5G", [[256, 6499, 1]]],
+    ["Galaxy S26 FE", "S26", "FE", "pro", 6.7, 50, 4900, "5G", [[256, 6299, 2]]],
+    ["Galaxy S25 Ultra", "S25", "Ultra", "max", 6.9, 200, 5000, "5G", [[256, 10499, 1]]],
     [
       "Galaxy A57 5G",
       "A57",
@@ -661,8 +661,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [128, 2499, 3],
-        [256, 2799, 2],
+        [128, 3799, 3],
+        [256, 4299, 2],
       ],
     ],
     [
@@ -675,8 +675,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [128, 2199, 4],
-        [256, 2499, 3],
+        [128, 3499, 4],
+        [256, 3899, 3],
       ],
     ],
     [
@@ -689,8 +689,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [128, 1599, 5],
-        [256, 1799, 3],
+        [128, 2549, 5],
+        [256, 3249, 3],
       ],
     ],
     [
@@ -703,8 +703,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [128, 1299, 8],
-        [256, 1499, 4],
+        [128, 1999, 8],
+        [256, 2749, 4],
       ],
     ],
     [
@@ -717,13 +717,13 @@ export const phones: Phone[] = [
       6000,
       "5G",
       [
-        [128, 1199, 7],
-        [256, 1399, 3],
+        [128, 1399, 7],
+        [256, 1599, 3],
       ],
     ],
   ]),
   ...make("Motorola", false, [
-    ["Motorola Razr 70 Ultra", "70", "Razr Ultra", "max", 7, 50, 5000, "5G", [[512, 7999, 1]]],
+    ["Motorola Razr 70 Ultra", "70", "Razr Ultra", "max", 7, 50, 5000, "5G", [[512, 8999, 1]]],
     ["Motorola Razr 70", "70", "Razr", "pro", 6.9, 50, 4800, "5G", [[256, 4499, 1]]],
     [
       "Motorola Edge 70 Pro",
@@ -735,8 +735,8 @@ export const phones: Phone[] = [
       6500,
       "5G",
       [
-        [256, 3699, 2],
-        [512, 4499, 1],
+        [256, 3499, 2],
+        [512, 4299, 1],
       ],
     ],
     [
@@ -749,13 +749,13 @@ export const phones: Phone[] = [
       4800,
       "5G",
       [
-        [256, 3299, 2],
-        [512, 4299, 1],
+        [256, 3669, 2],
+        [512, 4999, 1],
       ],
     ],
-    ["Motorola Edge 70 Fusion", "70", "Edge Fusion", "plus", 6.8, 50, 5200, "5G", [[256, 2499, 4]]],
-    ["Moto G86 5G", "G86", "", "pro", 6.7, 50, 5200, "5G", [[256, 1849, 3]]],
-    ["Moto G77", "G77", "", "base", 6.8, 108, null, "5G", [[256, 2199, 3]]],
+    ["Motorola Edge 70 Fusion", "70", "Edge Fusion", "plus", 6.8, 50, 5200, "5G", [[256, 2219, 4]]],
+    ["Moto G86 5G", "G86", "", "pro", 6.7, 50, 5200, "5G", [[256, 2219, 3]]],
+    ["Moto G77", "G77", "", "base", 6.8, 108, null, "5G", [[256, 2439, 3]]],
     [
       "Moto G67",
       "G67",
@@ -766,11 +766,11 @@ export const phones: Phone[] = [
       5200,
       "5G",
       [
-        [128, 1599, 4],
-        [256, 1799, 3],
+        [128, 1439, 4],
+        [256, 1889, 3],
       ],
     ],
-    ["Moto G47", "G47", "", "base", 6.7, 50, 5200, "5G", [[128, 1299, 5]]],
+    ["Moto G47", "G47", "", "base", 6.7, 50, 5200, "5G", [[128, 1329, 5]]],
     [
       "Moto G35 5G",
       "G35",
@@ -781,8 +781,8 @@ export const phones: Phone[] = [
       5000,
       "5G",
       [
-        [128, 1099, 6],
-        [256, 1249, 3],
+        [128, 999, 6],
+        [256, 1329, 3],
       ],
     ],
     [
@@ -795,15 +795,15 @@ export const phones: Phone[] = [
       5200,
       "4G",
       [
-        [128, 1149, 6],
-        [256, 1299, 4],
+        [128, 1099, 6],
+        [256, 1329, 4],
       ],
     ],
   ]),
   ...make("Xiaomi", false, [
-    ["Poco F8 Pro", "F8", "Pro", "max", 6.6, 50, 6210, "5G", [[256, 4199, 1]]],
-    ["Poco X8 Pro", "X8", "Pro", "pro", 6.6, 50, 6500, "5G", [[512, 2999, 2]]],
-    ["Redmi Note 15 Pro+ 5G", "15", "Note Pro+", "max", 6.8, 200, 6500, "5G", [[256, 2899, 2]]],
+    ["Poco F8 Pro", "F8", "Pro", "max", 6.6, 50, 6210, "5G", [[256, 7599, 1]]],
+    ["Poco X8 Pro", "X8", "Pro", "pro", 6.6, 50, 6500, "5G", [[512, 6999, 2]]],
+    ["Redmi Note 15 Pro+ 5G", "15", "Note Pro+", "max", 6.8, 200, 6500, "5G", [[256, 4799, 2]]],
     [
       "Redmi Note 15 Pro 5G",
       "15",
@@ -814,13 +814,13 @@ export const phones: Phone[] = [
       6580,
       "5G",
       [
-        [256, 2299, 3],
-        [512, 2599, 2],
+        [256, 4199, 3],
+        [512, 4499, 2],
       ],
     ],
-    ["Redmi Note 15", "15", "Note", "base", 6.8, 108, 6000, "4G", [[256, 1799, 5]]],
-    ["Redmi 15C", "15C", "", "plus", 6.9, 50, 6000, "4G", [[256, 1449, 6]]],
-    ["Poco C85", "C85", "", "base", 6.9, 50, 6000, "4G", [[256, 1399, 4]]],
+    ["Redmi Note 15", "15", "Note", "base", 6.8, 108, 6000, "4G", [[256, 2799, 5]]],
+    ["Redmi 15C", "15C", "", "plus", 6.9, 50, 6000, "4G", [[256, 1899, 6]]],
+    ["Poco C85", "C85", "", "base", 6.9, 50, 6000, "4G", [[256, 1899, 4]]],
   ]),
 ];
 
@@ -856,8 +856,8 @@ export const accessories: Accessory[] = [
   acc("Carga", "Bateria portátil 10.000 mAh", "Entrada e saída USB-C", "bank", 189.9, 9),
   acc("Áudio", "Fone Bluetooth", "Sem fio, com estojo de recarga", "buds", 119.9, 12),
   acc("Áudio", "Redmi Buds 6 Play", "Sem fio, com estojo de recarga", "buds", 149, 7),
-  acc("Áudio", "Galaxy Buds 4", "Sem fio, com estojo de recarga", "buds", 1299, 2),
-  acc("Áudio", "AirPods 4 com cancelamento de ruído", "Sem fio, com estojo de recarga", "buds", 1799, 2),
+  acc("Áudio", "Galaxy Buds 4", "Sem fio, com estojo de recarga", "buds", 1599, 2),
+  acc("Áudio", "AirPods 4 com cancelamento de ruído", "Sem fio, com estojo de recarga", "buds", 1499, 2),
   acc("Áudio", "Caixa de som Bluetooth", "Portátil", "speaker", 149.9, 6),
   acc("Outros", "Suporte veicular", "Fixa na saída de ar", "mount", 49.9, 16),
   acc("Outros", "Cartão de memória 128 GB", "Para aparelhos com entrada microSD", "card", 79.9, 11),

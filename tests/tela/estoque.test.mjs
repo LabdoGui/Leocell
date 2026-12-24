@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { encode } from "uqr";
 import { fresh, imei, member, sql } from "../../supabase/tests/apoio.mjs";
-import { batch, box, close, counter, desk, inside, open, phone, picture, rows, search, shut, toast, write } from "./apoio.mjs";
+import { base, batch, box, close, counter, desk, inside, open, phone, picture, rows, search, shut, toast, write } from "./apoio.mjs";
 
 const owner = "dono@exemplo.test";
 const clerk = "balcao@exemplo.test";
@@ -65,7 +65,13 @@ test("1. lote de quatro capinhas, busca exata, venda de uma e recarga", async ()
 
 test("a mesma capa de novo oferece entrada no SKU que já existe", async () => {
   const d = box(p);
-  await batch(p, { fits: ["iPhone 15"], style: " CLASSICA", material: "Silicone", finish: "FOSCO", lines: [{ color: "preta", print: "FLORAL 02", qty: 1, place: "A2", price: "59,90" }] });
+  await batch(p, {
+    fits: ["iPhone 15"],
+    style: " CLASSICA",
+    material: "Silicone",
+    finish: "FOSCO",
+    lines: [{ color: "preta", print: "FLORAL 02", qty: 1, place: "A2", price: "59,90" }],
+  });
   assert.match(await d.innerText(), /Já existe em CAP-002/);
   assert.equal(await d.getByRole("button", { name: "Confirmar e salvar" }).isDisabled(), true);
   await d.getByRole("checkbox", { name: /Dar entrada de 1 nele/ }).check();
@@ -125,7 +131,14 @@ test("3. última peça para dois vendedores; reserva, cancelamento e devolução
     await box(x).getByRole("button", { name: "Dar baixa" }).click();
   }
   await Promise.all([p, q].map((x) => box(x).getByRole("button", { name: "Registrar venda" }).click()));
-  await Promise.all([p, q].map((x) => x.locator(".toast[data-on=true]").filter({ hasText: /Venda registrada|Não há saldo/ }).waitFor()));
+  await Promise.all(
+    [p, q].map((x) =>
+      x
+        .locator(".toast[data-on=true]")
+        .filter({ hasText: /Venda registrada|Não há saldo/ })
+        .waitFor(),
+    ),
+  );
   const said = await Promise.all([p, q].map((x) => x.locator(".toast").innerText()));
   assert.equal(said.filter((s) => s.includes("Venda registrada")).length, 1, said.join(" / "));
   assert.deepEqual(stock("CAP-ULT"), [0]);
@@ -324,20 +337,27 @@ test("7. site: busca, links antigos, comparador, QR Code, WhatsApp e nada intern
   assert.equal(list.length, 2, list.join(" / "));
   assert.ok(list.every((x) => /para iPhone 15 /.test(x)));
 
+  // cada link em página limpa, como quem lê o QR Code
+  const link = async (hash) => {
+    await c.goto("about:blank");
+    await c.goto(`${base}/catalogo${hash}`);
+  };
   // link antigo do produto, link de variação e link de quem já esgotou
-  await c.goto(c.url().split("#")[0] + "#iphone-13");
+  await link("#iphone-13");
   assert.match(await d.getByRole("heading", { level: 2 }).innerText(), /iPhone 13/);
-  await c.keyboard.press("Escape");
-  await c.goto(c.url().split("#")[0] + "#capa-classica/cap-002");
+  await link("#capa-classica/cap-002");
   assert.match(await d.innerText(), /silicone preto fosco · Floral 02/);
   const wa = decodeURIComponent(await d.locator('a[href*="wa.me"]').first().getAttribute("href"));
   assert.match(wa, /Capa clássica para iPhone 15 · silicone preto fosco · Floral 02 \(CAP-002\), que vi no site por R\$\s49,90/);
   assert.ok((await d.locator(".sheet-stage .photo").getAttribute("src")).includes("/fotos/"), "a foto é a da arte");
-  const drawn = (v) => encode(v, { ecc: "M", border: 2 }).data.flatMap((r, y) => r.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+  const drawn = (v) =>
+    encode(v, { ecc: "M", border: 2 })
+      .data.flatMap((r, y) => r.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : "")))
+      .join("");
   assert.equal(await d.locator(".qr path").getAttribute("d"), drawn(`${site}/catalogo#capa-classica/cap-002`));
 
   // Leve junto: só o que serve no modelo exato e tem saldo
-  await c.goto(c.url().split("#")[0] + "#iphone-15");
+  await link("#iphone-15");
   const also = await d.locator(".also").innerText();
   assert.match(also, /Capa clássica para iPhone 15/);
   assert.doesNotMatch(also, /iPhone 15 Pro|iPhone 16/);
@@ -359,12 +379,39 @@ test("7. site: busca, links antigos, comparador, QR Code, WhatsApp e nada intern
   const sent = moves();
   assert.ok(c.bodies.length > 1);
   const all = c.bodies.join("\n") + (await c.content());
-  for (const secret of [imei(871), imei(941), "unit_codes", "unit_costs", "variant_costs", "variant_details", "supplier", "customer_says", "movements", owner, clerk, '"cost"']) assert.ok(!all.includes(secret), secret);
+  for (const secret of [imei(871), imei(941), "unit_codes", "unit_costs", "variant_costs", "variant_details", "supplier", "customer_says", "movements", owner, clerk, '"cost"'])
+    assert.ok(!all.includes(secret), secret);
   assert.equal(moves(), sent, "abrir link, QR ou WhatsApp não movimenta estoque");
   assert.deepEqual(c.wrong, []);
   await c.context().close();
 });
 const moves = () => sql("select count(*) from movements");
+
+test("fichas: código do fabricante, preenchimento verificado e diferença antes de trocar", async () => {
+  const d = box(p);
+  const weight = () => sql("select specs ->> 'weight' from phone_models where id = 'iphone-15'");
+  await p.goto(`${p.url().split("#")[0]}#fichas`);
+  await p.getByRole("searchbox").fill("sm-a176b");
+  await p.waitForTimeout(150);
+  assert.match(await p.locator(".model-list").innerText(), /Galaxy A17 5G/);
+  // a loja troca um dado e diz de onde veio
+  await p.getByRole("searchbox").fill("iPhone 15");
+  await p.locator(".model-list").getByText("iPhone 15", { exact: true }).click();
+  await d.getByLabel(/^Peso/).fill("172");
+  await d.getByLabel("De onde veio este dado?").fill("Balança da loja");
+  await d.getByRole("button", { name: "Salvar" }).click();
+  await toast(p, "Ficha iPhone 15 salva");
+  assert.equal(weight(), "172");
+  assert.match(sql("select fields ->> 'weight' from model_evidence where model_id = 'iphone-15'"), /Balança da loja/);
+  // a ficha verificada não passa por cima: mostra a diferença e espera a escolha
+  await p.getByRole("button", { name: "Comparar com as verificadas" }).click();
+  await d.getByText("172", { exact: false }).first().waitFor();
+  assert.match(await d.innerText(), /iPhone 15[\s\S]*172[\s\S]*171/);
+  assert.equal(weight(), "172");
+  await d.getByRole("button", { name: "Manter tudo como está" }).click();
+  assert.equal(weight(), "172");
+  await p.goto(`${p.url().split("#")[0]}#estoque`);
+});
 
 for (const [name, size] of [
   ["celular", phone],

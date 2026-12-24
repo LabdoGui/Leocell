@@ -79,6 +79,8 @@ O site continua estático. O navegador conversa direto com o Supabase, e **as re
 
 Ninguém se cadastra sozinho. O dono gera um código de uso único, preso ao e-mail e válido por 7 dias; a pessoa o usa em "Primeiro acesso" para criar a senha. O mesmo código troca uma senha esquecida. Se o próprio dono esquecer a dele, um código novo sai pelo SQL do projeto: `insert into private.invites values (private.hash('CODIGO'), 'email@dele', now() + interval '1 day');`
 
+O estoque é por variação (capinhas e outros acessórios) e por aparelho (celulares), com local, reserva e histórico. O passo a passo do balcão, a migração e a volta estão em [docs/estoque.md](docs/estoque.md). As fichas de fábrica vêm de `public/fichas.json`, com fonte e data; o que falta em cada modelo está em [docs/fichas-tecnicas.md](docs/fichas-tecnicas.md).
+
 "Mais vistos" soma uma visualização por produto e por visita, sem guardar nada sobre quem viu; quem é da equipe não conta. As garantias guardam nome, telefone e IMEI de clientes: dados pessoais, visíveis só para a equipe.
 
 O projeto fica na organização "Leocellcelulares" do Supabase, no plano gratuito, e o endereço dele está em `src/lib/site.ts`. **`npm run dev` já usa o banco de verdade:** para mexer sem risco, rode em demonstração (as mudanças ficam no navegador e o painel não pede senha) ou com o banco local.
@@ -88,7 +90,8 @@ No plano gratuito, o Supabase pausa o projeto depois de cerca de 7 dias com pouc
 ```bash
 NEXT_PUBLIC_SUPABASE_URL= npm run dev         # demonstração, sem banco
 npm i -D supabase && npx supabase start      # banco local, requer Docker
-npm run test:banco                           # quem pode o quê, pela API
+npm run test:banco                           # regras do banco, pela API
+npm run test:tela                            # balcão e site no navegador (docs/estoque.md)
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_KEY=<chave publishable> npm run dev
 npm run seed                                 # refaz supabase/seed.sql a partir de src/lib/catalog.ts
 ```
@@ -111,24 +114,26 @@ Cloudflare, no plano gratuito, ligada a este repositório: cada mudança na `mai
 
 ## Onde mexer
 
-| Arquivo                                            | O que contém                                                                     |
-| -------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `src/lib/site.ts`                                  | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco              |
-| `src/lib/catalog.ts`                               | Catálogo inicial: primeira carga do banco e modo demonstração                    |
-| `src/lib/store.ts`                                 | O que o cliente vê: leitura do banco, visualizações e conta das parcelas         |
-| `src/lib/product.ts`                               | Formato das linhas do banco, preço em oferta e garantia                          |
-| `src/shop/`                                        | Catálogo, ficha, comparação e avaliação; estilo em `src/app/(loja)/shop.css`     |
-| `src/showroom/`                                    | Apresentação da loja física: ordem das cenas, painéis e tela cheia               |
-| `src/shop/admin/`                                  | Painel. `remote.ts` fala com o banco e `local.ts` faz a demonstração             |
-| `supabase/`                                        | Tabelas, regras de acesso, função que cria contas, primeira carga e testes       |
-| `src/lib/worlds.ts`                                | Textos, cores, luz e ritmo do scroll dos três mundos                             |
-| `src/lib/inside.ts`                                | Dicas das seis partes, ritmo e ambiente da vista explodida                       |
-| `src/lib/models.ts`                                | Formatos e acabamentos do estúdio                                                |
-| `src/lib/stage.ts`                                 | Estado da cena, escrito pelo GSAP e lido a cada quadro, fora do React            |
-| `src/three/choreography.ts`                        | Poses do aparelho e da câmera e afastamento das camadas, para tela larga e em pé |
-| `src/three/Slab.tsx`, `Flip.tsx`, `Internals.tsx`  | Aparelhos e peças internas                                                       |
-| `src/three/Backdrop.tsx`, `Keys.tsx`, `Sparks.tsx` | Fundo com feixes de luz, teclas soltas e partículas                              |
-| `src/components/`                                  | Uma seção por arquivo; `Stage.tsx` guarda a cena única da página                 |
+| Arquivo                                            | O que contém                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `src/lib/site.ts`                                  | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco               |
+| `src/lib/catalog.ts`                               | Catálogo inicial: primeira carga do banco e modo demonstração                     |
+| `src/lib/store.ts`                                 | O que o cliente vê: leitura do banco, visualizações e conta das parcelas          |
+| `src/lib/product.ts`                               | Formato das linhas do banco, preço em oferta e garantia                           |
+| `src/shop/`                                        | Catálogo, ficha, comparação e avaliação; estilo em `src/app/(loja)/shop.css`      |
+| `src/showroom/`                                    | Apresentação da loja física: ordem das cenas, painéis e tela cheia                |
+| `src/shop/admin/`                                  | Painel. `remote.ts` fala com o banco e `local.ts` faz a demonstração              |
+| `src/lib/goods.ts`, `src/lib/find.ts`              | Campos de cada categoria de acessório, título da variação e busca                 |
+| `public/fichas.json`                               | Fichas verificadas; `npm run fichas` refaz a migração delas e o relatório         |
+| `supabase/`                                        | Tabelas, regras de acesso, função que cria contas, primeira carga, volta e testes |
+| `src/lib/worlds.ts`                                | Textos, cores, luz e ritmo do scroll dos três mundos                              |
+| `src/lib/inside.ts`                                | Dicas das seis partes, ritmo e ambiente da vista explodida                        |
+| `src/lib/models.ts`                                | Formatos e acabamentos do estúdio                                                 |
+| `src/lib/stage.ts`                                 | Estado da cena, escrito pelo GSAP e lido a cada quadro, fora do React             |
+| `src/three/choreography.ts`                        | Poses do aparelho e da câmera e afastamento das camadas, para tela larga e em pé  |
+| `src/three/Slab.tsx`, `Flip.tsx`, `Internals.tsx`  | Aparelhos e peças internas                                                        |
+| `src/three/Backdrop.tsx`, `Keys.tsx`, `Sparks.tsx` | Fundo com feixes de luz, teclas soltas e partículas                               |
+| `src/components/`                                  | Uma seção por arquivo; `Stage.tsx` guarda a cena única da página                  |
 
 ## Desempenho e acessibilidade
 
@@ -148,4 +153,5 @@ Next.js, React, Three.js, React Three Fiber, Tailwind CSS, supabase-js e uqr (QR
 2. Experiência 3D e animações cinematográficas (aprovada)
 3. Catálogo e funcionalidades comerciais (aprovada)
 4. Painel administrativo e banco de dados (aprovada)
-5. **Publicação, modo showroom e testes** (em andamento)
+5. Publicação, modo showroom e testes (aprovada)
+6. **Estoque por variação e por aparelho** (pronto para revisão; o banco da loja ainda não mudou)

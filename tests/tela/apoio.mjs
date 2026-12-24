@@ -107,4 +107,5 @@ export const picture = (p, color) =>
     x.fillRect(0, 0, 60, 60);
     return [...new Uint8Array(await (await new Promise((ok) => k.toBlob(ok, "image/png"))).arrayBuffer())];
   }, color);
-export const inside = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("dialog[open]")].every((d) => d.scrollWidth <= d.clientWidth));
+export const inside = (p) =>
+  p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll("dialog[open]")].every((d) => d.scrollWidth <= d.clientWidth));

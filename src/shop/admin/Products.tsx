@@ -12,7 +12,7 @@ import { titleOf, type StockData } from "./rows";
 const all = "Todos";
 const extras = "Acessórios";
 /** preço, oferta e "no site" iguais em todas as cores: uma linha só, para mudar tudo de uma vez */
-export type SaleLine = { key: string; p: Product; v: VariantRow; skus: string[]; text: string; name: string; stock: number };
+export type SaleLine = { key: string; p: Product; v: VariantRow; skus: string[]; text: string; name: string; stock: number; pending: boolean };
 export function linesOf(p: Product, stock: StockData | null): SaleLine[] {
   const full = stock?.products.find((x) => x.id === p.id);
   if (p.kind === "accessory")
@@ -22,7 +22,7 @@ export function linesOf(p: Product, stock: StockData | null): SaleLine[] {
         const item = full?.variants.find((x) => x.sku === v.sku);
         const t = item && stock && Object.keys(v.attrs ?? {}).length ? titleOf(full!, item, stock) : null;
         const text = t ? `${t.name} · ${t.note}` : [p.name, v.color].filter(Boolean).join(" ");
-        return { key: v.sku, p, v, skus: [v.sku], text, name: text, stock: v.stock };
+        return { key: v.sku, p, v, skus: [v.sku], text, name: text, stock: v.stock, pending: !!v.pending };
       });
   const groups = new Map<string, VariantRow[]>();
   for (const v of [...p.variants].sort((a, b) => (a.gb ?? 0) - (b.gb ?? 0))) {
@@ -34,9 +34,20 @@ export function linesOf(p: Product, stock: StockData | null): SaleLine[] {
     // cores com preço diferente aparecem separadas, com o nome delas
     const colors = vs.flatMap((v) => (v.color ? [configName({ ...v, gb: null })] : []));
     const text = storage(vs[0].gb!) + (alone || !colors.length ? "" : ` ${colors.join(", ")}`);
-    return { key: vs[0].sku, p, v: vs[0], skus: vs.map((v) => v.sku), text, name: `${p.name} ${text}`, stock: vs.reduce((n, v) => n + v.stock, 0) };
+    return {
+      key: vs[0].sku,
+      p,
+      v: vs[0],
+      skus: vs.map((v) => v.sku),
+      text,
+      name: `${p.name} ${text}`,
+      stock: vs.reduce((n, v) => n + v.stock, 0),
+      pending: vs.some((v) => v.pending),
+    };
   });
 }
+/** nem disponível nem a identificar */
+const none = (l: SaleLine) => !l.stock && !l.pending;
 export const brandsOf = (list: Product[]) => {
   const own = new Set(list.filter((p) => p.kind === "phone").map((p) => p.brand));
   return [...brands.filter((b) => own.has(b)), ...[...own].filter((b) => !(brands as readonly string[]).includes(b))];
@@ -53,10 +64,10 @@ export function Products() {
   const words = slugify(query).split("-").filter(Boolean);
   const inside = (g: string) => data.products.filter((p) => g === all || (p.kind === "accessory" ? extras : p.brand) === g);
   const rows = inside(group).flatMap((p) =>
-    linesOf(p, data.stock).filter((r) => words.every((w) => slugify(`${p.brand} ${r.name} ${r.skus.join(" ")}`).includes(w)) && (!empty || r.stock === 0)),
+    linesOf(p, data.stock).filter((r) => words.every((w) => slugify(`${p.brand} ${r.name} ${r.skus.join(" ")}`).includes(w)) && (!empty || none(r))),
   );
   const listed = [...new Set(rows.map((r) => r.p))];
-  const missing = data.products.reduce((n, p) => n + linesOf(p, data.stock).filter((l) => l.stock === 0).length, 0);
+  const missing = data.products.reduce((n, p) => n + linesOf(p, data.stock).filter(none).length, 0);
 
   const set = (skus: string[], change: Partial<VariantRow>) => {
     patch(skus, change);
@@ -129,7 +140,7 @@ export function Products() {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ p, v, name, key, skus, stock }) => (
+            {rows.map(({ p, v, name, key, skus, stock, pending }) => (
               <tr key={key} data-off={!v.active}>
                 <th scope="row">
                   <button type="button" className="open-row" onClick={() => setEditing(p)} aria-label={`Abrir ficha de ${name}`}>
@@ -148,7 +159,7 @@ export function Products() {
                   {!api.demo ? (
                     <a href="#estoque" className="in-stock">
                       {stock}
-                      {skus.some((s) => p.variants.find((x) => x.sku === s)?.pending) && <small>e a identificar</small>}
+                      {pending && <small>e a identificar</small>}
                     </a>
                   ) : (
                     <div className="step">

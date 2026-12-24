@@ -167,7 +167,7 @@ export function PhoneSheet({ p, want, gbs, credit, extras, picked, onCompare, on
     v.stock > 0
       ? `Quero o ${which}, que vi no site ${was ? "na oferta de" : "por"} ${money(price)}. Pensei em pagar ${plan}. Ainda tem?`
       : v.pending
-        ? `Quero o ${which}, que vi no site por ${money(price)}. Tem na loja? Em quais cores?`
+        ? `Quero o ${which}, que vi no site ${was ? "na oferta de" : "por"} ${money(price)}. Tem na loja? Em quais cores?`
         : `Quero encomendar o ${which}. Qual o prazo e o valor?`;
 
   // capa e película só com encaixe confirmado neste modelo e saldo na loja

@@ -10,7 +10,7 @@ import { useExperience } from "./Experience";
  * para fora e o verde da camisa inunda a tela até virar o primeiro mundo.
  */
 export function Intro() {
-  const { quality, sceneReady, endIntro } = useExperience();
+  const { quality, sceneReady, openStage, endIntro } = useExperience();
   const root = useRef<HTMLDivElement>(null);
   const flood = useRef<HTMLDivElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
@@ -59,6 +59,8 @@ export function Intro() {
         .fromTo(q(".flash"), { opacity: 0.9, scaleX: 0 }, { opacity: 0, scaleX: 1, duration: 0.9, ease: "expo.out", transformOrigin: "50% 50%" }, 1.06)
         .to(q(".tel"), { opacity: 1, duration: 0.5 }, 1.5)
         .fromTo(q(".tel"), { x: 26 }, { x: 0, duration: 0.8, ease: "expo.out" }, 1.5)
+        // daqui em diante a marca está parada: é a hora de preparar o 3D, que trava a tela por instantes
+        .call(openStage, [], 2)
         .to({}, { duration: 0.35 });
     },
     { scope: root, dependencies: [quality] },
@@ -93,6 +95,11 @@ export function Intro() {
     exit.current.call(() => void delete document.documentElement.dataset.intro, [], 1.2);
     exit.current.set(root.current, { pointerEvents: "none" }, 0.86);
   });
+
+  // com movimento reduzido ou abertura pulada, o 3D começa assim que ela termina
+  useEffect(() => {
+    if (landed) openStage();
+  }, [landed, openStage]);
 
   useEffect(() => {
     if (landed && ready) leave();

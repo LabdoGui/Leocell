@@ -10,8 +10,8 @@ const Scene = dynamic(() => import("@/three/Scene"), { ssr: false });
 
 /** Uma única cena 3D para a página toda, para não carregar o aparelho duas vezes. `covered`: algo a esconde por inteiro. */
 export function Stage({ covered = false }: { covered?: boolean }) {
-  const { quality } = useExperience();
-  return quality === "full" ? <Host covered={covered} /> : null;
+  const { quality, stageOpen } = useExperience();
+  return quality === "full" && stageOpen ? <Host covered={covered} /> : null;
 }
 
 function Host({ covered }: { covered: boolean }) {

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { condition, money, stockText, storage, type Accessory, type Phone } from "@/lib/catalog";
+import { useKiosk } from "@/lib/kiosk";
 import { dateBr, span } from "@/lib/product";
 import { installment, useCatalog, type Credit } from "@/lib/store";
 import { site } from "@/lib/site";
@@ -52,6 +53,7 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
   const [down, setDown] = useState("");
   const [n, setN] = useState(credit.max);
   const v = p.variants.find((v) => v.sku === sku) ?? p.variants[0];
+  const kiosk = useKiosk();
 
   const entry = Math.min(Number(down.replace(/\D/g, "")) || 0, v.price);
   const part = installment(v.price - entry, n, credit.rate);
@@ -166,10 +168,11 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
               : credit.rate === 0
                 ? `Até ${credit.max}x sem juros.`
                 : `Juros de ${credit.rate.toLocaleString("pt-BR")}% ao mês. Total de ${money(Math.round((part * n + entry) * 100) / 100)}.`}{" "}
-            Seu usado pode entrar no negócio: <a href="/avaliar">peça a avaliação</a>.
+            Seu usado pode entrar no negócio: {kiosk ? "pergunte no balcão" : <a href="/avaliar">peça a avaliação</a>}.
           </p>
         </div>
 
+        {kiosk && <QrBlock slug={p.slug} name={p.name} />}
         <div className="sheet-do">
           <WhatsAppButton message={`Olá, LeoCell! ${ask}`} className="btn-green">
             {v.stock > 0 ? "Quero este" : "Encomendar"}
@@ -195,7 +198,7 @@ export function PhoneSheet({ p, gbs, credit, extras, picked, onCompare, onOpen, 
             </ul>
           </div>
         )}
-        <QrBlock slug={p.slug} name={p.name} />
+        {!kiosk && <QrBlock slug={p.slug} name={p.name} />}
       </div>
     </Dialog>
   );

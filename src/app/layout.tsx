@@ -8,7 +8,7 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url ?? "http://localhost:3000"),
   title: "LeoCell Telecom",
-  description: "Smartphones, acessórios e avaliação de celulares usados, na loja física e pela internet.",
+  description: "Smartphones, acessórios, planos de celular e avaliação de usados, na loja física e pela internet.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { title: "LeoCell" },
   openGraph: { type: "website", siteName: "LeoCell Telecom", locale: "pt_BR" },

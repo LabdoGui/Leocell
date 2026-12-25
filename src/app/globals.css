@@ -924,6 +924,73 @@ body {
   filter: drop-shadow(1px 1px 0 #0008);
 }
 
+/* chip dos planos: o mesmo acabamento, com os contatos no lugar da câmera */
+.sim {
+  height: auto;
+  --plate: #c5cac6;
+}
+.sim:is([data-tier="base"], [data-tier="plus"]) {
+  --plate: #747b75;
+}
+.s-plate {
+  fill: var(--plate);
+}
+.s-lines {
+  fill: none;
+  stroke: var(--face);
+  stroke-width: 1.6;
+}
+.sim .d-glyph {
+  letter-spacing: -0.05em;
+}
+
+/* ---------- planos ---------- */
+.teaser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 48px clamp(32px, 6vw, 110px);
+  padding: clamp(80px, 9vw, 150px) var(--gutter);
+  background: radial-gradient(60% 80% at 74% 50%, #4a514d, #0e100f 90%);
+  overflow: clip;
+}
+.teaser-copy p {
+  max-width: 40ch;
+  margin: 24px 0 32px;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.fan {
+  --w: clamp(66px, 11.4vw, 190px);
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(var(--w) * 0.12);
+}
+.fan > span {
+  --at: calc(var(--i) - 1.5);
+  width: var(--w);
+  margin-inline: calc(var(--w) * -0.015);
+  rotate: calc(var(--at) * 9deg);
+  translate: 0 calc(var(--at) * var(--at) * var(--w) * 0.07);
+  filter: drop-shadow(0 18px 18px #0009);
+}
+.fan > :nth-child(1) {
+  --i: 0;
+}
+.fan > :nth-child(2) {
+  --i: 1;
+}
+.fan > :nth-child(3) {
+  --i: 2;
+}
+.fan > :nth-child(4) {
+  --i: 3;
+}
+.fan .sim {
+  width: 100%;
+}
+
 /* ---------- dados da loja ---------- */
 .store-info div {
   display: flex;
@@ -1311,6 +1378,9 @@ body {
   .header nav a:not(.keep) {
     display: none;
   }
+  .fan {
+    --w: min(21vw, 170px);
+  }
   .header .btn-quiet {
     padding: 0;
     width: 48px;
@@ -1321,7 +1391,8 @@ body {
   }
   .keypad,
   .shelf-head,
-  .closing-top {
+  .closing-top,
+  .teaser {
     grid-template-columns: minmax(0, 1fr);
   }
   .display {
@@ -1330,8 +1401,14 @@ body {
   }
   .keypad .btn,
   .shelf-do .btn,
+  .teaser .btn,
   .closing-copy .btn {
     width: 100%;
+  }
+}
+@media (max-width: 374px) {
+  .header nav .keep ~ .keep {
+    display: none;
   }
 }
 @media (max-width: 640px) {

@@ -25,6 +25,9 @@ export function Header() {
         <a href="/catalogo" className="keep">
           Catálogo
         </a>
+        <a href="/planos" className="keep">
+          Planos
+        </a>
         <a href="#loja">Loja</a>
       </nav>
       <WhatsAppButton message="Olá, LeoCell! Vim pelo site." className="btn-quiet">

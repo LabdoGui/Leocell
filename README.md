@@ -32,13 +32,14 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 2. **Teclado:** nove serviços, também pelas teclas 1 a 9.
 3. **Por dentro:** o aparelho se abre em sete camadas. Seis partes, cada uma com uma dica para conferir um usado.
 4. **Estúdio 360°:** três formatos e quatro acabamentos; o acabamento muda cor, luz, fundo e partículas. Giro por arrasto com inércia, régua ou teclado; aproximação; o dobrável dobra.
-5. **Vitrine e contato:** uma entrada por marca para o catálogo.
+5. **Vitrine, planos e contato:** uma entrada por marca para o catálogo e uma para os planos de celular.
 
 ## A loja
 
 | Endereço     | O que faz                                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/catalogo`  | Aparelhos e acessórios. Filtros por marca, preço, armazenamento, estado e estoque; busca; comparação de até três; ficha com parcelas, WhatsApp e QR Code. |
+| `/planos`    | Os quatro planos de celular da loja. Trazer o número ou pedir um novo muda os GB à vista e a mensagem do WhatsApp.                                        |
 | `/avaliar`   | Pedido de avaliação do usado. O aparelho desenhado mostra o estado marcado; o envio é pelo WhatsApp.                                                      |
 | `/gerenciar` | Painel da loja, com login: produtos, preços, estoque, ofertas, garantias, mais vistos, parcelamento, equipe e etiquetas com QR Code.                      |
 | `/showroom`  | Apresentação automática para a TV e o tablet da loja.                                                                                                     |
@@ -46,7 +47,8 @@ O mascote da logo segura um celular de teclas. No teclado do telefone, **L‑E�
 - **Preços e estoque iniciais são de demonstração.** Origem em [`docs/precos-referencia.md`](docs/precos-referencia.md). O aviso no catálogo sai em Ajustes, depois que a loja confere tudo.
 - **Fichas têm endereço próprio** (`/catalogo#iphone-13`), e é ele que os QR Codes abrem no site publicado. Rodando fora dele, sem endereço, os códigos abrem o WhatsApp com o nome do produto. Imprima as etiquetas depois de definir o domínio.
 - **Os desenhos dos aparelhos são próprios e iguais para todas as marcas:** nome do modelo na tela e altura proporcional às polegadas. Não usam foto nem desenho de fabricante.
-- As três primeiras páginas não carregam o 3D nem o GSAP.
+- **Os planos seguem o cartaz da loja** e ficam em `src/lib/plans.ts`, não no painel.
+- As quatro primeiras páginas não carregam o 3D nem o GSAP.
 
 ## Showroom
 
@@ -117,6 +119,7 @@ Cloudflare, no plano gratuito, ligada a este repositório: cada mudança na `mai
 | Arquivo                                            | O que contém                                                                      |
 | -------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `src/lib/site.ts`                                  | WhatsApp, endereço, horário, Instagram, domínio e endereço do banco               |
+| `src/lib/plans.ts`                                 | Planos de celular: internet, bônus, preço e o que vem junto                       |
 | `src/lib/catalog.ts`                               | Catálogo inicial: primeira carga do banco e modo demonstração                     |
 | `src/lib/store.ts`                                 | O que o cliente vê: leitura do banco, visualizações e conta das parcelas          |
 | `src/lib/product.ts`                               | Formato das linhas do banco, preço em oferta e garantia                           |

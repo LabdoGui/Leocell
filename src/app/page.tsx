@@ -3,6 +3,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Inside } from "@/components/Inside";
 import { Keypad } from "@/components/Keypad";
+import { PlansTeaser } from "@/components/PlansTeaser";
 import { Shelf } from "@/components/Shelf";
 import { Stage } from "@/components/Stage";
 import { Studio } from "@/components/Studio";
@@ -27,6 +28,7 @@ export default function Home() {
           <Studio />
         </div>
         <Shelf />
+        <PlansTeaser />
       </main>
       <Closing />
     </ExperienceProvider>
